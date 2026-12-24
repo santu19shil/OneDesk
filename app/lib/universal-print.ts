@@ -15,10 +15,11 @@ export type PrintSettings = {
   orientation: "Portrait" | "Landscape"; copies: number; color: "Color" | "Black & White";
   range: string; perSheet: number; scale: "Actual size" | "Fit" | "Shrink" | "Custom"; percent: number;
   margins: "Default" | "None" | "Minimum" | "Custom"; marginMm: number; collated: boolean;
+  booklet: boolean;
 };
 export const defaultPrintSettings: PrintSettings = {
   paper: "A4", customW: 210, customH: 297, orientation: "Portrait", copies: 1, color: "Color",
-  range: "", perSheet: 1, scale: "Shrink", percent: 100, margins: "Default", marginMm: 10, collated: true,
+  range: "", perSheet: 1, scale: "Shrink", percent: 100, margins: "Default", marginMm: 10, collated: true, booklet: false,
 };
 const pt = (mm: number) => mm * 72 / 25.4;
 export async function loadPrintSession(inputs: PrintInput[], cancelled = () => false): Promise<PrintSession> {
@@ -86,14 +87,21 @@ export function printPlan(pages: PrintPage[], settings: PrintSettings) {
     s.paper === "Custom" ? [pt(s.customW), pt(s.customH)] : paperMm[s.paper].map(pt);
   if (![width, height].every(n => Number.isFinite(n) && n >= pt(20) && n <= pt(1000))) throw new Error("Paper dimensions must be 20–1,000 mm.");
   if ((s.orientation === "Portrait" && width > height) || (s.orientation === "Landscape" && height > width)) [width, height] = [height, width];
+  if (s.booklet && (s.orientation !== "Landscape" || s.perSheet !== 2)) throw new Error("Booklets require landscape and two pages per side.");
   const margin = pt(s.margins === "None" ? 0 : s.margins === "Minimum" ? 3 : s.margins === "Default" ? 10 : s.marginMm);
   if (!Number.isFinite(margin) || margin < 0 || width <= 2 * margin || height <= 2 * margin) throw new Error("Margins leave no printable area.");
   if (s.scale === "Custom" && (!Number.isFinite(s.percent) || s.percent < 10 || s.percent > 200)) throw new Error("Custom scaling must be 10–200%.");
   const indices = s.range.trim() ? parsePages(s.range, pages.length) : pages.map((_, i) => i);
   const groups: number[][] = [];
-  for (let i = 0; i < indices.length; i += s.perSheet) groups.push(indices.slice(i, i + s.perSheet));
+  if (s.booklet) {
+    const padded = [...indices];
+    while (padded.length % 4) padded.push(-1);
+    for (let i = 0; i < padded.length / 2; i += 2) {
+      groups.push([padded[padded.length - 1 - i], padded[i]], [padded[i + 1], padded[padded.length - 2 - i]]);
+    }
+  } else for (let i = 0; i < indices.length; i += s.perSheet) groups.push(indices.slice(i, i + s.perSheet));
   if (groups.length * s.copies > 100) throw new Error("Limit output to 100 sheets per job.");
-  const sheets = s.collated ? Array.from({ length: s.copies }, () => groups).flat() : groups.flatMap(g => Array.from({ length: s.copies }, () => g));
+  const sheets = s.collated || s.booklet ? Array.from({ length: s.copies }, () => groups).flat() : groups.flatMap(g => Array.from({ length: s.copies }, () => g));
   return { width, height, margin, sheets };
 }
 async function renderPage(page: PrintPage, maxW: number, maxH: number, tasks: Set<RenderTask>) {
@@ -129,6 +137,7 @@ export async function renderPrintSheet(pages: PrintPage[], settings: PrintSettin
   if (cellW <= 0 || cellH <= 0) throw new Error("Margins leave no space for pages.");
   try {
     for (let i = 0; i < indices.length; i++) {
+      if (indices[i] < 0) continue;
       const page = pages[indices[i]], fit = Math.min(cellW / (page.width * factor), cellH / (page.height * factor));
       const scale = settings.scale === "Fit" ? fit : settings.scale === "Shrink" ? Math.min(1, fit) : settings.scale === "Custom" ? settings.percent / 100 : 1;
       if (scale > fit + .001) throw new Error("Actual or custom size exceeds its cell. Choose Fit or Shrink, reduce margins, or change paper.");

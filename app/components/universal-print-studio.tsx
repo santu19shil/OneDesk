@@ -99,26 +99,32 @@ export default function UniversalPrintStudio({ inputs = noInputs, initial }: { i
       <fieldset disabled={disabled} className="studio-fields">
         <label className="field-label">Paper size<select value={settings.paper} onChange={e => change("paper", e.target.value as PrintSettings["paper"])}>
           {[...Object.keys(paperMm), "Custom", "Original"].map(p => <option key={p}>{p}</option>)}</select></label>
-        <label className="field-label">Orientation<select value={settings.orientation} onChange={e => change("orientation", e.target.value as PrintSettings["orientation"])}>
+        <label className="field-label">Orientation<select disabled={settings.booklet} value={settings.orientation} onChange={e => change("orientation", e.target.value as PrintSettings["orientation"])}>
           <option>Portrait</option><option>Landscape</option></select></label>
         {settings.paper === "Custom" && <>{(["customW", "customH"] as const).map(k => <label className="field-label" key={k}>{k === "customW" ? "Width (mm)" : "Height (mm)"}
           <input type="number" min="20" max="1000" value={settings[k]} onChange={e => change(k, Number(e.target.value))}/></label>)}</>}
         <label className="field-label">Copies<input type="number" min="1" max="50" value={settings.copies} onChange={e => change("copies", Number(e.target.value))}/></label>
         <label className="field-label">Color<select value={settings.color} onChange={e => change("color", e.target.value as PrintSettings["color"])}><option>Color</option><option>Black &amp; White</option></select></label>
         <label className="field-label">Page range<input value={settings.range} placeholder="All, or 1, 3-5" onChange={e => change("range", e.target.value)}/></label>
-        <label className="field-label">Pages per sheet<select value={settings.perSheet} onChange={e => change("perSheet", Number(e.target.value))}>
+        <label className="field-label">Pages per sheet<select disabled={settings.booklet} value={settings.perSheet} onChange={e => change("perSheet", Number(e.target.value))}>
           {[1, 2, 4, 6, 8, 9, 16].map(n => <option key={n}>{n}</option>)}</select></label>
+        <label className="check-label"><input type="checkbox" checked={settings.booklet} onChange={e => {
+          const booklet = e.target.checked;
+          setSettings(s => ({ ...s, booklet, ...(booklet ? { orientation: "Landscape" as const, perSheet: 2, collated: true } : {}) }));
+          setSheet(0); setPreviewValid(false);
+        }}/> Booklet imposition</label>
         <label className="field-label">Scaling<select value={settings.scale} onChange={e => change("scale", e.target.value as PrintSettings["scale"])}>
           {["Actual size", "Fit", "Shrink", "Custom"].map(v => <option key={v}>{v}</option>)}</select></label>
         {settings.scale === "Custom" && <label className="field-label">Scale (%)<input type="number" min="10" max="200" value={settings.percent} onChange={e => change("percent", Number(e.target.value))}/></label>}
         <label className="field-label">Margins<select value={settings.margins} onChange={e => change("margins", e.target.value as PrintSettings["margins"])}>
           {["Default", "None", "Minimum", "Custom"].map(v => <option key={v}>{v}</option>)}</select></label>
         {settings.margins === "Custom" && <label className="field-label">Margin (mm)<input type="number" min="0" value={settings.marginMm} onChange={e => change("marginMm", Number(e.target.value))}/></label>}
-        <label className="field-label">Collation<select value={String(settings.collated)} onChange={e => change("collated", e.target.value === "true")}>
+        <label className="field-label">Collation<select disabled={settings.booklet} value={String(settings.collated)} onChange={e => change("collated", e.target.value === "true")}>
           <option value="true">Collated</option><option value="false">Uncollated</option></select></label>
         <label className="field-label">Output resolution<select value={dpi} onChange={e => setDpi(Number(e.target.value))}><option value={200}>200 DPI</option><option value={300}>300 DPI</option></select></label>
       </fieldset>
       <p>Default margins are 10 mm; Minimum is 3 mm in the prepared document. Hardware margins, duplex and printer selection are controlled in the native dialog.</p>
+      {settings.booklet && <p>Booklet pages are padded to a multiple of four. Use duplex in the printer dialog, check the flip edge, and test one sheet before printing the full run.</p>}
     </section>
     <section className="studio-section"><h3>3. Preview and output</h3>
       {plan.error && <p role="alert">{plan.error}</p>}

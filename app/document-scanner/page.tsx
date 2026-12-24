@@ -7,6 +7,7 @@ import { decodeScan, defaultSettings, detectCorners, fullCorners, movePage, rota
 import { exportPage, exportPdf, thumbnailOf, type Orientation, type PaperSize, type ScanPage } from "@/lib/scanner-export";
 import { downloadBlob } from "@/lib/download";
 import { PrintStudioButton } from "@/components/universal-print";
+import { WorkspaceLinks } from "@/components/workspace-links";
 
 const steps = ["Capture or Upload", "Crop & Enhance", "Arrange Pages", "Preview & Download"];
 const modes: [ScanMode, string][] = [["original", "Original"], ["bw", "Black & White"], ["gray", "Grayscale"], ["color", "Color document"]];
@@ -169,6 +170,7 @@ export default function DocumentScannerPage() {
 
   return <ToolFrame className="scanner-tool">
     <ToolTitle>Smart Document Scanner</ToolTitle>
+    <WorkspaceLinks group="pdf" current="Smart Document Scanner"/>
     <p className="scanner-privacy">Your documents stay on your device.</p>
     <nav className="scanner-steps" aria-label="Scanner steps">
       {steps.map((label, i) => <button key={label} type="button" aria-current={step === i ? "step" : undefined}

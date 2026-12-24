@@ -1,8 +1,10 @@
-import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid } from "lucide-react";
+import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid, TextCursorInput } from "lucide-react";
 
 export const groups = ["Document, PDF & Image Processing", "Education, Scholarships & Recruitment Portals", "Calculators & Workspace Utilities"] as const;
 
 export const tools = [
+  { code: "UTIL-14", href: "/id-card-studio", title: "ID Card Layout Studio", description: "Prepare organization cards with front and back layouts.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: LayoutGrid, keywords: "school employee visitor card print badge" },
+  { code: "UTIL-13", href: "/text-files", title: "File & Text Utilities", description: "Clean text, make checklists and rename files in batches.", formats: ["TXT", "ZIP"], group: groups[2], icon: TextCursorInput, keywords: "unicode hindi word count character rename checklist" },
   { code: "UTIL-12", href: "/print-studio", title: "Universal Print Studio", description: "Preview, arrange, print and save local documents as PDF.", formats: ["PDF", "JPG", "TXT"], group: groups[0], icon: Printer, keywords: "print printer booklet pages per sheet pdf save layout" },
   { code: "UTIL-09", href: "/print-job", title: "Print Job Calculator", description: "Estimate printing costs, charges and profit.", formats: ["NUM", "PDF"], group: groups[2], icon: Printer, keywords: "print bill pricing paper duplex cost profit" },
   { code: "UTIL-10", href: "/background-studio", title: "Bulk Photo Background Studio", description: "Replace photo backgrounds locally and export batches.", formats: ["JPG", "PNG", "ZIP"], group: groups[0], icon: PaintBucket, keywords: "background remove photo passport batch zip" },

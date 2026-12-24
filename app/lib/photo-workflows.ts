@@ -115,14 +115,15 @@ export async function zipPhotos(entries: { name: string; blob: Blob }[]): Promis
     let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0;
   });
   for (const entry of entries) {
-    const name = encoder.encode(entry.name.replace(/[^a-zA-Z0-9._-]/g, "_"));
+    const name = encoder.encode(entry.name.replace(/[\\/\u0000-\u001f]/g, "_").replace(/^\.+/, "_"));
+    if (name.length > 65535) throw new Error("A ZIP filename is too long.");
     const data = new Uint8Array(await entry.blob.arrayBuffer());
     let crc = 0xffffffff; for (const byte of data) crc = table[(crc ^ byte) & 255] ^ (crc >>> 8); crc = (crc ^ 0xffffffff) >>> 0;
     const header = new Uint8Array(30 + name.length), v = new DataView(header.buffer);
-    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint32(14, crc, true);
+    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x800, true); v.setUint32(14, crc, true);
     v.setUint32(18, data.length, true); v.setUint32(22, data.length, true); v.setUint16(26, name.length, true); header.set(name, 30);
     const dir = new Uint8Array(46 + name.length), d = new DataView(dir.buffer);
-    d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint32(16, crc, true);
+    d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x800, true); d.setUint32(16, crc, true);
     d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, name.length, true); d.setUint32(42, offset, true); dir.set(name, 46);
     local.push(header, data); central.push(dir); offset += header.length + data.length; centralSize += dir.length;
     if (offset > 0xffffffff) throw new Error("ZIP exceeds the supported size.");

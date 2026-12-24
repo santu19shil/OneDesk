@@ -7,6 +7,7 @@ import { canPlace, packSheets, paperMm, photoMm, type Placement, type SheetSpec 
 import { printSheets, sheetImage, sheetPdf, type SheetStyle } from "@/lib/sheet-export";
 import { downloadBlob } from "@/lib/download";
 import { PrintStudioButton } from "@/components/universal-print";
+import { WorkspaceLinks } from "@/components/workspace-links";
 
 type Preset = keyof typeof photoMm | "Custom";
 type Customer = { preset: Preset; width: string; height: string; copies: string };
@@ -98,6 +99,7 @@ export default function MixedPhotoSheets() {
   const numberField = (label: string, value: string, set: (v: string) => void) => <label className="field-label">{label}
     <input className="mono" type="number" min="0" step="any" value={value} onChange={e => { set(e.target.value); setPositions({}); }}/></label>;
   return <ToolFrame className="studio-tool"><ToolTitle>Mixed Customer Photo Sheet Maker</ToolTitle>
+    <WorkspaceLinks group="photo" current="Mixed Customer Photo Sheet Maker"/>
     <p>Arrange different customers’ photos at their physical sizes. Print at Actual Size / 100%.</p>
     <section className="studio-section"><h3>1. Add and size photos</h3><PhotoUpload busy={queue.busy || working} onFiles={queue.add}/>
       {!photos.length && <p className="studio-empty">Add customer photos to start a sheet.</p>}

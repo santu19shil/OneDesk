@@ -9,6 +9,7 @@ import { Input } from "@/components/u/ui/input";
 import { useState , useCallback} from "react";
 import { PrintStudioButton } from "@/components/universal-print";
 import { downloadBlob } from "@/lib/download";
+import { WorkspaceLinks } from "@/components/workspace-links";
 
 // Template Types
 type TemplateType =
@@ -237,6 +238,7 @@ export default function DocumentsPage() {
         <ToolTitle className="text-3xl font-bold tracking-tight mb-6">
           Document Creation
         </ToolTitle>
+        <WorkspaceLinks group="documents" current="Documents"/>
         <p className="text-muted-foreground mb-8">
           Create professional documents, resumes, letters, and templates — all in your browser.
         </p>

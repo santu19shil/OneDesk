@@ -6,6 +6,7 @@ import { CropControls, PhotoPreview, PhotoUpload, useStudioPhotos, type StudioPh
 import { compositePhoto, cropPhoto, jpegWithin, removeBackdrop, zipPhotos, type Mask } from "@/lib/photo-workflows";
 import { canvasBlob } from "@/lib/file-size";
 import { downloadBlob } from "@/lib/download";
+import { WorkspaceLinks } from "@/components/workspace-links";
 
 function blankMask(source: HTMLCanvasElement): Mask {
   const scale = Math.min(1, 700 / Math.max(source.width, source.height));
@@ -135,6 +136,7 @@ export default function BackgroundStudio() {
     finally { if (token === generation.current) setWorking(false); }
   }
   return <ToolFrame className="studio-tool"><ToolTitle>Bulk Photo Background Studio</ToolTitle>
+    <WorkspaceLinks group="photo" current="Bulk Photo Background Studio"/>
     <p>Process photos on your device. Automatic removal works best with a plain backdrop. Review edges and correct them with the brush.</p>
     <div className="studio-section"><h3>1. Add customer photos</h3><PhotoUpload busy={disabled} onFiles={queue.add}/>
       {photos.length > 0 && <div className="studio-photo-list">{photos.map(p => <div key={p.id} className="studio-photo-item">

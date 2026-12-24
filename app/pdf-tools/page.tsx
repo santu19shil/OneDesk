@@ -3,7 +3,7 @@
 import { ToolFrame, ToolTitle, useWorkspaceParams } from "@/components/workspace-frame";
 
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { PDFDocument, degrees, rgb } from "pdf-lib";
 import { parsePages } from "@/lib/pdf-pages";
 import { downloadBlob } from "@/lib/download";
@@ -13,6 +13,8 @@ import { compressPdf } from "@/lib/compress-pdf";
 import { formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
 import { notify, recordProcessed } from "@/lib/feedback";
 import { PrintStudioButton } from "@/components/universal-print";
+import { WorkspaceLinks } from "@/components/workspace-links";
+const PdfAdvanced = lazy(() => import("@/components/pdf-advanced"));
 
 const operations = [
   ["merge", "Merge PDF"], ["split", "Split PDF"], ["rotate", "Rotate PDF"],
@@ -36,6 +38,7 @@ export default function PdfToolsPage() {
   const [target, setTarget] = useState("200");
   const [unit, setUnit] = useState<SizeUnit>("KB");
   const [progress, setProgress] = useState(0);
+  const [advanced, setAdvanced] = useState(false);
   useEffect(() => {
     if (incomingFile && /\.pdf$/i.test(incomingFile.name)) {
       // Adopt the local file supplied by the portal.
@@ -137,6 +140,7 @@ export default function PdfToolsPage() {
   }
   return <ToolFrame>
     <ToolTitle>PDF Tools</ToolTitle><p>Process PDF files in your browser.</p>
+    <WorkspaceLinks group="pdf" current="PDF Tools"/>
     <div className="tool-workbench">
       <nav className="operation-nav" aria-label="PDF operations">
         {operations.map(([id, label]) => <button key={id} type="button" aria-pressed={operation === id} onClick={() => selectOperation(id)} disabled={busy}>{label}</button>)}
@@ -163,5 +167,9 @@ export default function PdfToolsPage() {
         {message && <p role="status" className={operation === "compress" ? "metrics" : undefined}>{message}</p>}
       </section>
     </div>
+    <section className="studio-section"><h3>PDF &amp; Document Workbench</h3>
+      <button className="plain-button" aria-expanded={advanced} onClick={() => setAdvanced(v => !v)}>{advanced ? "Close advanced tools" : "Open preview, OCR & advanced tools"}</button>
+      {advanced && <Suspense fallback={<p role="status">Loading workbench…</p>}><PdfAdvanced selected={files}/></Suspense>}
+    </section>
   </ToolFrame>;
 }

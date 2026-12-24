@@ -10,6 +10,7 @@ import { SizeTarget } from "@/components/size-target";
 import { compressImage, formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
 import { notify, recordProcessed } from "@/lib/feedback";
 import { useUniversalPrint } from "@/components/universal-print";
+import { WorkspaceLinks } from "@/components/workspace-links";
 
 const modes = [
   ["passport", "Passport photo"], ["signature", "Signature resizer"],
@@ -19,6 +20,13 @@ type Mode = (typeof modes)[number][0];
 const dimensions: Record<Mode, [number, number]> = {
   passport: [350, 450], signature: [300, 100], resizer: [800, 800], converter: [0, 0], crop: [300, 300], compress: [0, 0],
 };
+const applicationPresets = [
+  { label: "Passport · 35 × 45 mm", width: 413, height: 531, mm: 35, mode: "passport", target: "" },
+  { label: "Visa · 2 × 2 inch", width: 600, height: 600, mm: 50.8, mode: "passport", target: "" },
+  { label: "Government exam photo · 20–50 KB", width: 350, height: 450, mm: 35, mode: "passport", target: "50" },
+  { label: "Scholarship / application photo", width: 350, height: 450, mm: 35, mode: "passport", target: "" },
+  { label: "Signature · 10–20 KB", width: 140, height: 60, mm: 35, mode: "signature", target: "20" },
+] as const;
 
 export default function PhotoSignaturePage() {
   const openPrint = useUniversalPrint();
@@ -165,12 +173,20 @@ export default function PhotoSignaturePage() {
   }
   return <ToolFrame>
     <ToolTitle>Photo &amp; Signature</ToolTitle><p>Prepare images for applications and documents.</p>
+    <WorkspaceLinks group="photo" current="Photo & Signature"/>
     <div className="tool-workbench">
       <nav className="operation-nav" aria-label="Image tools">
         {modes.map(([id, label]) => <button key={id} aria-pressed={mode === id} disabled={busy} onClick={() => changeMode(id)}>{label}</button>)}
       </nav>
       <section className="work-panel">
         <h2>{modes.find(([id]) => id === mode)?.[1]}</h2>
+        <label className="field-label">Application starting preset<select defaultValue="" onChange={e => {
+          const p = applicationPresets[Number(e.target.value)]; if (!p) return;
+          setMode(p.mode); setWidth(String(p.width)); setHeight(String(p.height)); setPrintWidth(String(p.mm));
+          setFormat("jpeg"); setTarget(p.target || "50"); setUnit("KB"); setLimitEnabled(!!p.target);
+          setContrast(p.mode === "signature"); setStamp(false); setPreset("custom");
+        }}><option value="">Choose a starting preset</option>{applicationPresets.map((p, i) => <option key={p.label} value={i}>{p.label}</option>)}</select></label>
+        <p>Check the current application notice for dimensions and size limits. These starting presets are editable.</p>
         {(mode === "passport" || mode === "signature") && <label className="field-label">Starting preset
           <select value={preset} onChange={e => applyPreset(e.target.value)}>
             <option value="default">Current dimensions</option>

@@ -5,6 +5,7 @@ import { ToolFrame, ToolTitle } from "./workspace-frame";
 import { calculateBill, money, type BillInput } from "@/lib/print-workflows";
 import { downloadBlob } from "@/lib/download";
 import { ServiceReceipt } from "./service-receipt";
+import { WorkspaceLinks } from "./workspace-links";
 
 type Rate = { sell: string; cost: string };
 type Pricing = { bw: Rate; color: Rate; paperCost: string; paperCharge: string };
@@ -92,6 +93,7 @@ export default function PrintJob() {
     <label className="field-label">{label}<input className="mono" type="number" min={step === "1" ? "1" : "0"} step={step} value={value} onChange={e => set(e.target.value)}/></label>;
   return <ToolFrame className="studio-tool">
     <ToolTitle>Print Job Calculator</ToolTitle><p>Estimate a customer bill and paper usage. Enter your own shop rates.</p>
+    <WorkspaceLinks group="billing" current="Print Job Calculator"/>
     <div className="studio-section"><h3>Job details</h3><div className="studio-fields">
       {field("Pages per copy", pages, setPages, "1")}{field("Copies", copies, setCopies, "1")}
       <label className="field-label">Paper size<select value={paper} onChange={e => setPaper(e.target.value as Paper)}>{papers.map(p => <option key={p}>{p}</option>)}</select></label>
