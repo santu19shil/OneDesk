@@ -39,6 +39,8 @@ export default function RootLayout({
                   <li><Link href="/calculators" className="hover:text-primary transition-colors">Calculators</Link></li>
                   <li><Link href="/documents" className="hover:text-primary transition-colors">Documents</Link></li>
                   <li><Link href="/productivity" className="hover:text-primary transition-colors">Productivity</Link></li>
+                  <li><Link href="/scholarships/rag" className="hover:text-primary transition-colors">Scholarships RAG</Link></li>
+                  <li><Link href="/jobs-exams/rag" className="hover:text-primary transition-colors">Jobs Exams RAG</Link></li>
                 </ul>
               </div>
               <div>
