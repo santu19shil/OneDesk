@@ -26,7 +26,7 @@ export const metadata = {
   verification: {
     google: "r3Iz5bXCzNWbDR_ZMsdHdXdExci6gjm9ID1TfeQxzF4",
   },
-  metadataBase: new URL("https://vercel.app"),
+  metadataBase: new URL("https://one-desk-ruddy.vercel.app"),
   title: { default: "OneDesk — Document, Photo & Exam Utilities" },
   description: "Free browser-based tools for PDF editing, exam photos, signatures, and cut-off age calculation. 100% local processing, no uploads.",
   robots: {
@@ -59,14 +59,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </section>
                     <section>
                       <h2>Exam & Photo</h2>
-                      <Link href="/photo-signature">Photo & Print Signature</Link>
+                      <Link href="/photo-signature">Photo & Signature</Link>
                       <Link href="/calculators">Calculators</Link>
                       <Link href="/qr">QR Code Generator</Link>
                     </section>
                     <section>
                       <h2>Documents & Forms</h2>
                       <Link href="/documents">Documents</Link>
-                      <Link href="/text-files">File & Print Text Utilities</Link>
+                      <Link href="/text-files">File & Text Utilities</Link>
                     </section>
                     <section>
                       <h2>Info</h2>
