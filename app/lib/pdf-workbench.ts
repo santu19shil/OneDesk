@@ -1,13 +1,14 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { PDFDocument } from "pdf-lib";
 import { canvasBlob } from "./file-size";
+import { pdfAssetOptions } from "./pdf-runtime";
 
 export type Redaction = { page: number; x: number; y: number; w: number; h: number };
 export async function openPdf(file: Blob) {
   if (file.size > 100 * 1024 * 1024) throw new Error("Use a PDF under 100 MB.");
-  const pdfjs = await import("pdfjs-dist");
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+  const task = pdfjs.getDocument({ ...pdfAssetOptions, data: new Uint8Array(await file.arrayBuffer()) });
   try {
     const doc = await task.promise;
     if (doc.numPages > 100) throw new Error("Split PDFs over 100 pages first.");
@@ -41,7 +42,12 @@ export async function redactPdf(file: Blob, marks: Redaction[]) {
       try {
         const ctx = canvas.getContext("2d")!;
         ctx.fillStyle = "#000";
-        for (const r of marks.filter(r => r.page === i)) ctx.fillRect(r.x * canvas.width, r.y * canvas.height, r.w * canvas.width, r.h * canvas.height);
+        for (const r of marks.filter(r => r.page === i)) {
+          const x = Math.max(0, Math.floor(r.x * canvas.width) - 2), y = Math.max(0, Math.floor(r.y * canvas.height) - 2);
+          const right = Math.min(canvas.width, Math.ceil((r.x + r.w) * canvas.width) + 2);
+          const bottom = Math.min(canvas.height, Math.ceil((r.y + r.h) * canvas.height) + 2);
+          ctx.fillRect(x, y, right - x, bottom - y);
+        }
         const image = await output.embedPng(await (await canvasBlob(canvas, "image/png", 1)).arrayBuffer());
         output.addPage([viewport.width, viewport.height]).drawImage(image, { x: 0, y: 0, width: viewport.width, height: viewport.height });
       } finally { canvas.width = canvas.height = 0; }

@@ -47,6 +47,7 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
   const [mode, setMode] = useState<Mode>("Preview"), [files, setFiles] = useState<File[]>([]), [signature, setSignature] = useState<File | null>(null);
   const [page, setPage] = useState(1), [pageCount, setPageCount] = useState(1), [order, setOrder] = useState("");
   const [header, setHeader] = useState(""), [footer, setFooter] = useState(""), [stamp, setStamp] = useState("");
+  const [signatureBox, setSignatureBox] = useState({ x: "5", y: "80", width: "25" });
   const [fields, setFields] = useState<Field[]>([]), [marks, setMarks] = useState<Redaction[]>([]);
   const [rect, setRect] = useState({ x: "10", y: "10", w: "30", h: "10" });
   const [language, setLanguage] = useState<"eng" | "hin">("eng"), [ocr, setOcr] = useState(""), [comparison, setComparison] = useState<{ page: number; changed: number }[]>([]);
@@ -97,8 +98,11 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
         } else if (mode === "Signature") {
           if (!signature) throw new Error("Choose a PNG or JPG signature image.");
           const bytes = await signature.arrayBuffer(), image = /\.png$/i.test(signature.name) ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
-          const p = doc.getPage(page - 1), width = Math.min(140, p.getWidth() * .35), height = width * image.height / image.width;
-          p.drawImage(image, { x: 24, y: 30, width, height });
+          const p = doc.getPage(page - 1), x = Number(signatureBox.x) / 100 * p.getWidth();
+          const top = Number(signatureBox.y) / 100 * p.getHeight(), width = Number(signatureBox.width) / 100 * p.getWidth();
+          const height = width * image.height / image.width, y = p.getHeight() - top - height;
+          if (![x, y, width, height].every(Number.isFinite) || x < 0 || y < 0 || width <= 0 || x + width > p.getWidth()) throw new Error("Signature must fit within the page.");
+          p.drawImage(image, { x, y, width, height });
         } else {
           if (!header.trim() && !footer.trim() && !stamp.trim()) throw new Error("Enter header, footer or stamp text.");
           doc.getPages().forEach(p => {
@@ -123,6 +127,7 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
             langPath: base, workerBlobURL: false, cacheMethod: "none",
             logger: m => { if (token === generation.current) setMessage(m.status + " " + Math.round(m.progress * 100) + "%"); },
             errorHandler: () => {} });
+          if (token !== generation.current) { await w.terminate(); return; }
           worker.current = w;
           try { const result = await w.recognize(image); if (token === generation.current) setOcr(result.data.text); }
           finally { await w.terminate(); worker.current = null; }
@@ -153,6 +158,9 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
           <option value="">Select</option>{f.options?.map(o => <option key={o}>{o}</option>)}</select> :
           <input value={f.value} onChange={e => setFields(v => v.map((x, n) => n === i ? { ...x, value: e.target.value } : x))}/>}</label>)}
     {mode === "Signature" && <label className="field-label">Signature image<input type="file" accept="image/png,image/jpeg" onChange={e => setSignature(e.target.files?.[0] ?? null)}/></label>}
+    {mode === "Signature" && <div className="studio-fields">{(["x", "y", "width"] as const).map(k => <label className="field-label" key={k}>
+      {k === "x" ? "Left" : k === "y" ? "Top" : "Width"} (%)<input type="number" min="0" max="100" value={signatureBox[k]}
+        onChange={e => setSignatureBox(v => ({ ...v, [k]: e.target.value }))}/></label>)}</div>}
     {mode === "Headers & footers" && <div className="studio-fields">{([["Header", header, setHeader], ["Footer", footer, setFooter], ["Stamp", stamp, setStamp]] as const).map(([label, value, set]) =>
       <label className="field-label" key={label}>{label}<input value={value} maxLength={100} onChange={e => set(e.target.value)}/></label>)}</div>}
     {mode === "Redact" && <><p>Drag across the preview or enter a rectangle as percentages. Export rasterizes every page and removes original text and form data. Review the result carefully.</p>

@@ -6,7 +6,8 @@ export function drawCard(design: CardDesign, side: "Front" | "Back", dpi: number
   const { width: w, height: h } = design;
   if (![w, h].every(v => Number.isFinite(v) && v >= 25 && v <= 200)) throw new Error("Card dimensions must be 25–200 mm.");
   const c = document.createElement("canvas"); c.width = Math.round(w / 25.4 * dpi); c.height = Math.round(h / 25.4 * dpi);
-  const ctx = c.getContext("2d"); if (!ctx) throw new Error("Canvas is unavailable.");
+  const context = c.getContext("2d"); if (!context) throw new Error("Canvas is unavailable.");
+  const ctx: CanvasRenderingContext2D = context;
   ctx.scale(c.width / w, c.height / h); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
   const band = design.theme === "Classic" ? 11 : 7;
   ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, w, band);

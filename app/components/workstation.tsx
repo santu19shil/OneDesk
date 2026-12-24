@@ -11,6 +11,7 @@ import { examAge } from "@/lib/exam-age";
 import { notify } from "@/lib/feedback";
 
 const workspaces: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
+  "/id-card-studio": lazy(() => import("../id-card-studio/page")),
   "/text-files": lazy(() => import("../text-files/page")),
   "/print-studio": lazy(() => import("../print-studio/page")),  "/print-job": lazy(() => import("../print-job/page")),  "/background-studio": lazy(() => import("../background-studio/page")),  "/mixed-photo-sheets": lazy(() => import("../mixed-photo-sheets/page")),  "/document-scanner": lazy(() => import("../document-scanner/page")),
   "/pdf-tools": lazy(() => import("../pdf-tools/page")),
@@ -104,7 +105,7 @@ export function Workstation() {
 function ToolMount({ path, href, active }: { path: string; href: string; active: boolean }) {
   const params = useMemo(() => new URL(href, "https://onedesk.invalid").searchParams, [href]);
   const Component = workspaces[path];
-  if (!Component || (["/document-scanner", "/print-job", "/background-studio", "/mixed-photo-sheets", "/print-studio", "/text-files"].includes(path) && !active)) return null;
+  if (!Component || (["/document-scanner", "/print-job", "/background-studio", "/mixed-photo-sheets", "/print-studio", "/text-files", "/id-card-studio"].includes(path) && !active)) return null;
   return <div className="mounted-tool" hidden={!active}>
     <EmbeddedWorkspace.Provider value={params}>
       <Suspense fallback={<p role="status">Loading utility…</p>}><Component/></Suspense>

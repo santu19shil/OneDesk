@@ -2,3 +2,4 @@ node_modules/
 .next/
 next-standalone/
 public/ocr/
+public/pdfjs/

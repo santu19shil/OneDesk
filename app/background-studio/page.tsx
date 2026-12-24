@@ -7,6 +7,7 @@ import { compositePhoto, cropPhoto, jpegWithin, removeBackdrop, zipPhotos, type 
 import { canvasBlob } from "@/lib/file-size";
 import { downloadBlob } from "@/lib/download";
 import { WorkspaceLinks } from "@/components/workspace-links";
+import { PrintStudioButton } from "@/components/universal-print";
 
 function blankMask(source: HTMLCanvasElement): Mask {
   const scale = Math.min(1, 700 / Math.max(source.width, source.height));
@@ -88,6 +89,7 @@ export default function BackgroundStudio() {
   const [color, setColor] = useState("#ffffff"), [tolerance, setTolerance] = useState(45);
   const [width, setWidth] = useState("350"), [height, setHeight] = useState("450"), [quality, setQuality] = useState(92);
   const [format, setFormat] = useState<"jpeg" | "png" | "webp">("jpeg"), [limit, setLimit] = useState("");
+  const [printWidth, setPrintWidth] = useState("35");
   const current = photos.find(p => p.id === selected) ?? photos[0];
   const generation = useRef(0);
   useEffect(() => () => { generation.current++; }, []);
@@ -165,6 +167,11 @@ export default function BackgroundStudio() {
       <div className="studio-actions"><button className="primary-action" disabled={disabled || !current || !masks[current.id]} onClick={() => download(false)}>Download selected</button>
         <button className="plain-button" disabled={disabled || !photos.length || photos.some(p => !masks[p.id])} onClick={() => download(true)}>Download all ZIP</button>
         <button className="plain-button" disabled={disabled} onClick={() => { queue.clear(); setMasks({}); setStatus({}); setSelected(null); }}>Clear workspace</button></div>
+      {current && masks[current.id] && <><label className="field-label">Print width (mm)<input type="number" min="5" max="1000" value={printWidth} onChange={e => setPrintWidth(e.target.value)}/></label>
+        <PrintStudioButton settings={{ scale: "Actual size" }} getInputs={async () => {
+          const mm = Number(printWidth); if (!Number.isFinite(mm) || mm < 5 || mm > 1000) throw new Error("Enter a valid print width.");
+          const blob = await output(current); return [{ name: "prepared-photo." + (format === "jpeg" ? "jpg" : format), blob, widthMm: mm }];
+        }}>Print prepared photo</PrintStudioButton></>}
     </div>
     {(disabled || queue.message) && <p role="status">{disabled ? "Processing locally…" : queue.message}</p>}
   </ToolFrame>;

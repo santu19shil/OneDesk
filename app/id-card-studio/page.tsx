@@ -7,6 +7,7 @@ import { drawCard, type CardDesign } from "@/lib/id-card";
 import { canvasBlob } from "@/lib/file-size";
 import { withDpi } from "@/lib/sheet-export";
 import { downloadBlob } from "@/lib/download";
+import { WorkspaceLinks } from "@/components/workspace-links";
 
 function useCardAsset() {
   const [image, setImage] = useState<HTMLCanvasElement | null>(null), [error, setError] = useState("");
@@ -78,6 +79,7 @@ export default function IdCardStudio() {
     } catch (e) { setMessage(e instanceof Error ? e.message : "Export failed."); } finally { setBusy(false); }
   }
   return <ToolFrame className="studio-tool"><ToolTitle>ID Card Layout Studio</ToolTitle>
+    <WorkspaceLinks group="print" current="ID Card Layout Studio"/>
     <p>Create school, employee, visitor or organization cards. These layouts are not government credentials.</p>
     <section className="studio-section"><h3>Card details</h3><div className="studio-fields">
       {([["Name", name, setName], ["ID number", id, setId], ["Designation", role, setRole], ["Organization", organization, setOrganization]] as const).map(([label, value, set]) =>

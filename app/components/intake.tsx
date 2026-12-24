@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { useWorkstation } from "./workstation-navigation";
+import { pdfAssetOptions } from "@/lib/pdf-runtime";
 
 type Intake = { file: File | null; queue: (file: File) => void; clear: () => void };
 const IntakeContext = createContext<Intake | null>(null);
@@ -24,9 +25,9 @@ async function inspect(file: File): Promise<Inspection> {
   if (!file.size) throw new Error("This file is empty.");
   if (image && file.size > 10 * 1024 * 1024) throw new Error("Images must be 10 MB or smaller.");
   if (pdf) {
-    const pdfjs = await import("pdfjs-dist");
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+    const task = pdfjs.getDocument({ ...pdfAssetOptions, data: new Uint8Array(await file.arrayBuffer()) });
     try {
       const doc = await task.promise;
       const page = await doc.getPage(1);

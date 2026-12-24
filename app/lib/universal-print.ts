@@ -1,6 +1,7 @@
 import { parsePages } from "./pdf-pages";
 import { paperMm } from "./print-workflows";
 import { canvasBlob } from "./file-size";
+import { pdfAssetOptions } from "./pdf-runtime";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
 export type PrintInput = { name: string; blob: Blob; widthMm?: number };
@@ -31,9 +32,9 @@ export async function loadPrintSession(inputs: PrintInput[], cancelled = () => f
     for (const input of inputs) {
       check();
       if (/\.pdf$/i.test(input.name) || input.blob.type === "application/pdf") {
-        const pdfjs = await import("pdfjs-dist");
+        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-        const task = pdfjs.getDocument({ data: new Uint8Array(await input.blob.arrayBuffer()) });
+        const task = pdfjs.getDocument({ ...pdfAssetOptions, data: new Uint8Array(await input.blob.arrayBuffer()) });
         cleanup.push(() => { void task.destroy(); });
         const doc = await task.promise;
         if (pages.length + doc.numPages > 100) throw new Error("Limit print jobs to 100 source pages.");
@@ -65,8 +66,12 @@ export async function loadPrintSession(inputs: PrintInput[], cancelled = () => f
           let line = "";
           for (const word of paragraph.split(/\s+/)) {
             const next = line ? line + " " + word : word;
-            if (line && measure.measureText(next).width > pt(186)) { lines.push(line); line = word; }
-            else line = next;
+            if (measure.measureText(next).width <= pt(186)) { line = next; continue; }
+            if (line) { lines.push(line); line = ""; }
+            for (const char of Array.from(word)) {
+              if (line && measure.measureText(line + char).width > pt(186)) { lines.push(line); line = ""; }
+              line += char;
+            }
           }
           lines.push(line);
         }
@@ -105,7 +110,7 @@ export function printPlan(pages: PrintPage[], settings: PrintSettings) {
   return { width, height, margin, sheets };
 }
 async function renderPage(page: PrintPage, maxW: number, maxH: number, tasks: Set<RenderTask>) {
-  const scale = Math.min(4, maxW / page.width, maxH / page.height, Math.sqrt(12_000_000 / (page.width * page.height)));
+  const scale = Math.min(6, maxW / page.width, maxH / page.height, Math.sqrt(12_000_000 / (page.width * page.height)));
   const canvas = document.createElement("canvas");
   const viewport = page.kind === "pdf" ? (await page.doc.getPage(page.index)).getViewport({ scale }) : null;
   canvas.width = Math.max(1, Math.ceil(viewport?.width ?? page.width * scale)); canvas.height = Math.max(1, Math.ceil(viewport?.height ?? page.height * scale));

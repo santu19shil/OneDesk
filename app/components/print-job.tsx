@@ -6,6 +6,7 @@ import { calculateBill, money, type BillInput } from "@/lib/print-workflows";
 import { downloadBlob } from "@/lib/download";
 import { ServiceReceipt } from "./service-receipt";
 import { WorkspaceLinks } from "./workspace-links";
+import { PrintStudioButton } from "./universal-print";
 
 type Rate = { sell: string; cost: string };
 type Pricing = { bw: Rate; color: Rate; paperCost: string; paperCharge: string };
@@ -129,6 +130,9 @@ export default function PrintJob() {
       <p>Estimates only. Actual charges may differ.</p>
     </section>
     <div className="studio-actions"><button className="primary-action" disabled={!bill} onClick={() => billRef.current && printElement(billRef.current)}>Print bill</button>
+      {bill && <PrintStudioButton settings={{ scale: "Actual size", margins: "None" }} getInputs={() => [
+        { name: "estimated-bill.txt", blob: new Blob([billRef.current?.innerText ?? ""], { type: "text/plain" }) },
+      ]}>Open bill in Print Studio</PrintStudioButton>}
       <button className="plain-button" disabled={!bill} onClick={downloadBill}>Download bill PDF</button><button className="plain-button" onClick={reset}>Reset calculator</button></div>
     {notice && <p role="status">{notice}</p>}
     <ServiceReceipt/>

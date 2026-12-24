@@ -1,5 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import { canvasBlob, scaledCanvas } from "./file-size";
+import { pdfAssetOptions } from "./pdf-runtime";
 
 export async function compressPdf(file: File, limit: number, progress: (value: number) => void) {
   try { await PDFDocument.load(await file.arrayBuffer()); }
@@ -8,9 +9,9 @@ export async function compressPdf(file: File, limit: number, progress: (value: n
     throw new Error("This file could not be read as a PDF.");
   }
   if (file.size <= limit) { progress(100); return file; }
-  const pdfjs = await import("pdfjs-dist");
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+  const task = pdfjs.getDocument({ ...pdfAssetOptions, data: new Uint8Array(await file.arrayBuffer()) });
   const pages: { canvas: HTMLCanvasElement; width: number; height: number }[] = [];
   try {
     const doc = await task.promise;

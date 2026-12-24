@@ -28,7 +28,8 @@ async function nativePrint(session: PrintSession, settings: PrintSettings, dpi: 
     frame.onload = async () => {
       const win = frame.contentWindow;
       if (!win) { cleanup(); return; }
-      await Promise.all(Array.from(frame.contentDocument?.images ?? []).map(img => img.decode()));
+      try { await Promise.all(Array.from(frame.contentDocument?.images ?? []).map(img => img.decode())); }
+      catch { cleanup(); return; }
       if (cancelled()) { cleanup(); return; }
       win.addEventListener("afterprint", cleanup, { once: true });
       win.focus(); win.print(); window.setTimeout(cleanup, 120000);
@@ -121,7 +122,8 @@ export default function UniversalPrintStudio({ inputs = noInputs, initial }: { i
         {settings.margins === "Custom" && <label className="field-label">Margin (mm)<input type="number" min="0" value={settings.marginMm} onChange={e => change("marginMm", Number(e.target.value))}/></label>}
         <label className="field-label">Collation<select disabled={settings.booklet} value={String(settings.collated)} onChange={e => change("collated", e.target.value === "true")}>
           <option value="true">Collated</option><option value="false">Uncollated</option></select></label>
-        <label className="field-label">Output resolution<select value={dpi} onChange={e => setDpi(Number(e.target.value))}><option value={200}>200 DPI</option><option value={300}>300 DPI</option></select></label>
+        <label className="field-label">Output resolution<select value={dpi} onChange={e => setDpi(Number(e.target.value))}>
+          {[100, 150, 200, 300].map(n => <option key={n} value={n}>{n} DPI</option>)}</select></label>
       </fieldset>
       <p>Default margins are 10 mm; Minimum is 3 mm in the prepared document. Hardware margins, duplex and printer selection are controlled in the native dialog.</p>
       {settings.booklet && <p>Booklet pages are padded to a multiple of four. Use duplex in the printer dialog, check the flip edge, and test one sheet before printing the full run.</p>}
@@ -132,6 +134,7 @@ export default function UniversalPrintStudio({ inputs = noInputs, initial }: { i
         {Array.from({ length: count }, (_, i) => <option key={i} value={i}>Sheet {i + 1} of {count}</option>)}</select></label>
         <PrintPreview session={session} settings={settings} sheet={shown} onValid={setPreviewValid}/></>}
       <p>For physical dimensions, select Actual Size / 100% in the native dialog and set its copies to 1. The prepared output already includes the selected copies.</p>
+      <p>Print Studio renders pages as images. Saved PDFs retain the chosen physical size but do not retain editable text or forms.</p>
       <div className="studio-actions"><button className="primary-action" disabled={disabled || !count || !previewValid} onClick={() => output("print")}>Print / choose printer</button>
         <button className="plain-button" disabled={disabled || !count || !previewValid} onClick={() => output("pdf")}>Save as PDF</button></div>
       {notice && <p role="status">{notice}</p>}
