@@ -209,12 +209,7 @@ export default function DocumentsPage() {
     try {
       // Create blob and download
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${activeTemplate}-template.txt`;
-      link.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, `${activeTemplate}-template.txt`);
 
       setError(null);
     } catch {

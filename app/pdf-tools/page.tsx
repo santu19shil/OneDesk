@@ -6,6 +6,7 @@ import { ToolFrame, ToolTitle, useWorkspaceParams } from "@/components/workspace
 import { lazy, Suspense, useEffect, useState } from "react";
 import { PDFDocument, degrees, rgb } from "pdf-lib";
 import { parsePages } from "@/lib/pdf-pages";
+import { validateLocalFile } from "@/lib/file-validation";
 import { downloadBlob } from "@/lib/download";
 import { useIntake } from "@/components/intake";
 import { SizeTarget } from "@/components/size-target";
@@ -26,6 +27,10 @@ type Operation = (typeof operations)[number][0];
 
 
 export default function PdfToolsPage() {
+  return <Suspense fallback={<p role="status">Loading PDF tools…</p>}><PdfToolsWorkspace/></Suspense>;
+}
+
+function PdfToolsWorkspace() {
   const workspaceParams = useWorkspaceParams();
   const { file: incomingFile, clear } = useIntake();
   const [operation, setOperation] = useState<Operation>("merge");
@@ -39,22 +44,25 @@ export default function PdfToolsPage() {
   const [unit, setUnit] = useState<SizeUnit>("KB");
   const [progress, setProgress] = useState(0);
   const [advanced, setAdvanced] = useState(false);
+  /* eslint-disable react-hooks/set-state-in-effect -- Adopt files queued by the intake provider. */
   useEffect(() => {
-    if (incomingFile && /\.pdf$/i.test(incomingFile.name)) {
+    if (incomingFile) {
+      try { validateLocalFile(incomingFile, "pdf"); }
+      catch (error) { setMessage(error instanceof Error ? error.message : "Invalid file."); clear(); return; }
       // Adopt the local file supplied by the portal.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFiles([incomingFile]);
       clear();
     }
   }, [incomingFile, clear]);
+  /* eslint-enable react-hooks/set-state-in-effect */
   // Apply the requested tool after hydration on statically rendered pages.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const value = new URLSearchParams(workspaceParams?.toString() ?? window.location.search).get("tool");
     const found = operations.find(([id]) => id === value);
-    if (found) setOperation(found[0]);
+    setOperation(found?.[0] ?? "merge");
     const target = new URLSearchParams(workspaceParams?.toString() ?? window.location.search).get("target");
-    if (target) setTarget(target);
+    setTarget(target || "200");
   }, [workspaceParams]);
   /* eslint-enable react-hooks/set-state-in-effect */
   function selectOperation(next: Operation) {
@@ -62,8 +70,8 @@ export default function PdfToolsPage() {
   }
   function selectFiles(list: FileList | null) {
     const selected = Array.from(list ?? []);
-    const valid = selected.every(file => operation === "image" ? /\.(png|jpe?g)$/i.test(file.name) : /\.pdf$/i.test(file.name));
-    if (!valid) { setFiles([]); setMessage(operation === "image" ? "Choose PNG or JPEG images." : "Choose PDF files."); return; }
+    try { selected.forEach(file => validateLocalFile(file, operation === "image" ? "pdf-image" : "pdf")); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Invalid file."); return; }
     if (!selected.length) return;
     setFiles(previous => operation === "merge" || operation === "image" ? [...previous, ...selected] : selected); setMessage("");
   }
@@ -102,6 +110,7 @@ export default function PdfToolsPage() {
         const source = await PDFDocument.load(await files[0].arrayBuffer());
         output = source;
         if (operation === "split") {
+          if (source.getPageCount() < 2) throw new Error("Choose a PDF with at least two pages to split.");
           for (const index of source.getPageIndices()) {
             const part = await PDFDocument.create();
             part.addPage((await part.copyPages(source, [index]))[0]);
@@ -134,7 +143,8 @@ export default function PdfToolsPage() {
       setMessage("Your PDF is ready.");
     } catch (error) {
       const detail = error instanceof Error ? error.message : "Unable to process this file.";
-      setMessage(/encrypt|password/i.test(detail) ? "This PDF is password-protected. Use an unlocked copy." : detail);
+      setMessage(/encrypt|password/i.test(detail) ? "This PDF is password-protected. Use an unlocked copy." :
+        /no pdf|parse|invalid.*pdf|failed to parse/i.test(detail) ? "This PDF could not be read. Choose a valid PDF." : detail);
     }
     finally { setBusy(false); }
   }

@@ -6,8 +6,6 @@ OneDesk is a browser-based document, image, and exam preparation utility portal.
 
 - **PDF Utilities:** Merge, split, compress, convert, rotate, extract, reorder, watermark, page numbers, sign, fill forms, metadata, repair info
 - **Photo & Signature:** Image resizer, signature preparation, format converter, government exam presets (UPSC CSE, SSC CGL, IBPS PO, State PSC) with verified dimensions/formats/sizes/backgrounds
-- **Scholarships:** Filterable database (state/education level/income/marks/category), verified scholarships with eligibility, amounts, deadlines, documents, official links
-- **Jobs & Exams:** Government job/exam listings with filtering, verified postings with eligibility, age limits, fees, documents, application links
 - **Everyday Tools:** 9 calculators (percentage, age, date diff, discount, GST, EMI, salary, CGPA, unit converter), text utilities (word/counter, character counter, case converter, formatter, space remover), QR generator (URL/text/contact/Wi-Fi)
 - **Document Creation:** 10 professional templates (resume, biodata, cover letter, job application, leave application, scholarship application, college application, formal email, invoice, quotation) with live preview and client-side PDF export
 
@@ -46,8 +44,6 @@ OneDesk is a browser-based document, image, and exam preparation utility portal.
 - `app/page.tsx` - Homepage with tool grid
 - `app/pdf-tools/page.tsx` - PDF Tools (20+ operations)
 - `app/photo-signature/page.tsx` - Photo & Signature tools
-- `app/scholarships/page.tsx` - Scholarships filterable database
-- `app/jobs-exams/page.tsx` - Jobs & Exams listings
 - `app/calculators/page.tsx` - Calculators & QR generator
 - `app/documents/page.tsx` - Document Creation templates
 - `app/about/page.tsx` - About page

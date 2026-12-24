@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { useWorkstation } from "./workstation-navigation";
 import { pdfAssetOptions } from "@/lib/pdf-runtime";
+import { validateLocalFile } from "@/lib/file-validation";
 
 type Intake = { file: File | null; queue: (file: File) => void; clear: () => void };
 const IntakeContext = createContext<Intake | null>(null);
@@ -22,8 +23,7 @@ async function inspect(file: File): Promise<Inspection> {
   const pdf = /\.pdf$/i.test(file.name);
   const image = /\.(jpe?g|png|webp)$/i.test(file.name);
   if (!pdf && !image) throw new Error("Choose a PDF, JPG, PNG or WebP file.");
-  if (!file.size) throw new Error("This file is empty.");
-  if (image && file.size > 10 * 1024 * 1024) throw new Error("Images must be 10 MB or smaller.");
+  validateLocalFile(file, pdf ? "pdf" : "photo");
   if (pdf) {
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
@@ -36,7 +36,10 @@ async function inspect(file: File): Promise<Inspection> {
     } finally { await task.destroy(); }
   }
   const bitmap = await createImageBitmap(file);
-  try { return { file, format: /\.png$/i.test(file.name) ? "PNG" : /\.webp$/i.test(file.name) ? "WEBP" : "JPG", width: bitmap.width, height: bitmap.height, pdf }; }
+  try {
+    if (bitmap.width * bitmap.height > 32_000_000 || Math.max(bitmap.width, bitmap.height) > 8192) throw new Error("Image dimensions exceed 8192 pixels or 32 megapixels.");
+    return { file, format: /\.png$/i.test(file.name) ? "PNG" : /\.webp$/i.test(file.name) ? "WEBP" : "JPG", width: bitmap.width, height: bitmap.height, pdf };
+  }
   finally { bitmap.close(); }
 }
 

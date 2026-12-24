@@ -7,9 +7,10 @@ import { QRButton } from "@/components/qr-dialog";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState, useCallback, useEffect } from "react";
+import { Suspense, useState, useCallback, useEffect } from "react";
 import { ExamAge } from "@/components/exam-age";
 import { notify } from "@/lib/feedback";
+import { dateDifference, formatCalculation, nonnegativeNumber } from "@/lib/calculator-input";
 
 // Calculator Types
 type CalculatorType =
@@ -169,9 +170,13 @@ const textToolData: Record<TextToolType, {
 };
 
 export default function CalculatorsPage() {
+  return <Suspense fallback={<p role="status">Loading calculators…</p>}><CalculatorsWorkspace/></Suspense>;
+}
+
+function CalculatorsWorkspace() {
   const workspaceParams = useWorkspaceParams();
   const [activeCalculator, setActiveCalculator] = useState<CalculatorType>("percentage");
-  const [calcValues, setCalcValues] = useState<Record<string, number>>({
+  const [calcValues, setCalcValues] = useState<Record<string, number | string>>({
     "percentage-part": 0,
     "percentage-whole": 100,
     "age-birth-year": 2000,
@@ -195,7 +200,7 @@ export default function CalculatorsPage() {
     "unit-converter-from": 1,
     "unit-converter-to": 2,
   });
-  const [result, setResult] = useState<number | string>("0");
+  const [result, setResult] = useState<number | string>("");
   const [error, setError] = useState<string | null>(null);
   const [dates, setDates] = useState({ start: "", end: "" });
   // Resolve URL defaults after hydration so the static page remains stable.
@@ -210,19 +215,27 @@ export default function CalculatorsPage() {
   const handleCalculate = useCallback(() => {
     const tool = calculatorData[activeCalculator];
     if (!tool) return;
+    setResult(""); setError(null);
 
     try {
       if (activeCalculator === "date-diff") {
-        if (!dates.start || !dates.end) { setError("Choose both dates."); return; }
-        setResult(Math.abs(Date.parse(dates.end) - Date.parse(dates.start)) / 86400000);
+        setResult(dateDifference(dates.start, dates.end));
         setError(null);
         return;
       }
       const values = Object.fromEntries(tool.fields.map(field => {
         const label = field.label.toLowerCase();
         const key = activeCalculator + "-" + label.replace(/\s+/g, "-");
-        return [label, calcValues[key] ?? field.value];
+        return [label, nonnegativeNumber(calcValues[key] ?? field.value)];
       }));
+      if (activeCalculator === "age" && (!Number.isInteger(values["birth year"]) || !Number.isInteger(values["current year"]) ||
+        values["birth year"] < 1 || values["birth year"] > values["current year"] || values["current year"] > new Date().getFullYear())) {
+        throw new Error("Enter valid years with birth year no later than the current year.");
+      }
+      if (activeCalculator === "discount" && values["discount %"] > 100) throw new Error("Discount cannot exceed 100%.");
+      if (activeCalculator === "emi" && !Number.isInteger(values["tenure (months)"])) throw new Error("Tenure must be a whole number of months.");
+      if (activeCalculator === "unit-converter" && (![1, 2].includes(values.from) || ![1, 2].includes(values.to)))
+        throw new Error("Use 1 for metres or 2 for feet.");
       if (activeCalculator === "emi" && values["tenure (months)"] <= 0) {
         setError("Tenure must be greater than zero."); return;
       }
@@ -236,19 +249,17 @@ export default function CalculatorsPage() {
       setResult(calculated);
       if (activeCalculator === "age") notify("Age calculated: " + calculated + " years.");
       setError(null);
-    } catch {
-      setError("Calculation error");
-      setResult("0");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Calculation error.");
+      setResult("");
     }
   }, [calcValues, activeCalculator, dates]);
 
   const handleFieldChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setCalcValues({
-      ...calcValues,
-      [name]: Number(value || 0),
-    });
-  }, [calcValues]);
+    setCalcValues(previous => ({ ...previous, [name]: value }));
+    setResult(""); setError(null);
+  }, []);
 
   return (
     <ToolFrame className="py-8">
@@ -284,7 +295,7 @@ export default function CalculatorsPage() {
             {calculatorData[activeCalculator]?.description}
           </p>
 
-          <form className="space-y-3" onSubmit={event => { event.preventDefault(); handleCalculate(); }}>
+          <form className="space-y-3" onChange={() => { setResult(""); setError(null); }} onSubmit={event => { event.preventDefault(); handleCalculate(); }}>
             {activeCalculator === "date-diff" ? <div className="field-row">
               <label className="field-label">Start date<input type="date" value={dates.start} required onChange={e => setDates({ ...dates, start: e.target.value })}/></label>
               <label className="field-label">End date<input type="date" value={dates.end} required onChange={e => setDates({ ...dates, end: e.target.value })}/></label>
@@ -322,7 +333,7 @@ export default function CalculatorsPage() {
         {activeCalculator && (
           <Card className="mt-4 p-6 text-center">
             <h3 className="text-2xl font-bold" id="result-value">
-              {typeof result === "number" ? result.toFixed(2) : result}
+              {typeof result === "number" ? formatCalculation(result) : result || "—"}
             </h3>
             <p className="text-muted-foreground mt-2" id="result-description">
               {calculatorData[activeCalculator]?.description}

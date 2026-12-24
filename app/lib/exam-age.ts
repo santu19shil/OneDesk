@@ -15,6 +15,7 @@ function addMonths(date: Date, months: number) {
 }
 export function examAge(birth: string, cutoff: string) {
   const start = parseDate(birth), end = parseDate(cutoff);
+  if (start.toISOString().slice(0, 10) > new Date().toISOString().slice(0, 10)) throw new Error("Date of birth cannot be in the future.");
   if (start > end) throw new Error("Date of birth must be on or before the cut-off date.");
   let months = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth();
   if (addMonths(start, months) > end) months--;

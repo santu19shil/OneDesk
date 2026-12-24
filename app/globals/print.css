@@ -1,0 +1,15 @@
+@media print {
+  @page { margin: 12mm; }
+  .portal-header, .portal-footer, .page-breadcrumb, .skip-link,
+  .operation-nav, .workspace-links, .portal-dialog, button {
+    display: none !important;
+  }
+  html, body, .site-content {
+    background: white !important;
+    color: black !important;
+    overflow: visible !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .work-panel, .studio-section { break-inside: avoid; }
+}

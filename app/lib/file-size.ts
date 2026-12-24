@@ -15,36 +15,48 @@ export function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: num
     else resolve(blob);
   }, type, quality));
 }
-export function scaledCanvas(source: HTMLCanvasElement, scale: number) {
+export function scaledCanvas(source: HTMLCanvasElement, scale: number, whiteBackground = false) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(source.width * scale));
   canvas.height = Math.max(1, Math.round(source.height * scale));
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas processing is unavailable.");
+  if (whiteBackground) { ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
-export async function compressImage(source: HTMLCanvasElement, type: string, target: number, progress?: (value: number) => void) {
+export async function compressImage(source: HTMLCanvasElement, type: string, target: number, progress?: (value: number) => void,
+  options: { minBytes?: number; preserveDimensions?: boolean } = {}) {
+  if (!Number.isFinite(target) || target < 1 || (options.minBytes !== undefined &&
+    (!Number.isFinite(options.minBytes) || options.minBytes < 0 || options.minBytes > target)))
+    throw new Error("Enter a valid image size range.");
   let scale = 1;
   for (let step = 0; step < 18; step++) {
     progress?.(Math.min(95, step * 5));
-    const canvas = scaledCanvas(source, scale);
-    let low = .08, high = .98;
-    let best = await canvasBlob(canvas, type, low);
-    if (best.size <= target) {
-      for (let i = 0; i < 9; i++) {
-        const quality = (low + high) / 2;
-        const candidate = await canvasBlob(canvas, type, quality);
-        if (candidate.size <= target) { best = candidate; low = quality; } else high = quality;
+    const canvas = scaledCanvas(source, scale, type === "image/jpeg");
+    try {
+      let low = .08, high = .98;
+      let best = await canvasBlob(canvas, type, low);
+      if (best.size <= target) {
+        const maximum = await canvasBlob(canvas, type, high);
+        if (maximum.size <= target) best = maximum;
+        else for (let i = 0; i < 9; i++) {
+          const quality = (low + high) / 2;
+          const candidate = await canvasBlob(canvas, type, quality);
+          if (candidate.size <= target) { best = candidate; low = quality; } else high = quality;
+        }
+        if (options.minBytes && best.size < options.minBytes)
+          throw new Error("This image cannot reach the minimum size at the selected dimensions. Try a more detailed image or adjust the constraints.");
+        progress?.(100);
+        return best;
       }
+      if (options.preserveDimensions) throw new Error("The target cannot be met at these dimensions. Increase the size limit or adjust the dimensions.");
+      const smallestSide = Math.min(canvas.width, canvas.height);
+      if (smallestSide <= 16) break;
+      scale *= Math.min(.8, Math.max(.4, Math.sqrt(target / best.size) * .9));
+    } finally {
       canvas.width = canvas.height = 0;
-      progress?.(100);
-      return best;
     }
-    const smallestSide = Math.min(canvas.width, canvas.height);
-    canvas.width = canvas.height = 0;
-    if (smallestSide <= 16) break;
-    scale *= Math.min(.8, Math.max(.4, Math.sqrt(target / best.size) * .9));
   }
   throw new Error("The target is too small for a usable image. Increase the target size.");
 }

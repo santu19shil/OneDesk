@@ -27,7 +27,7 @@ export function ExamAge() {
   return <section id="exam-age" className="work-panel exam-age">
     <h2>Exam Age Eligibility</h2>
     <p>Enter the cut-off date and the applicable limits from your notification. This check uses completed years.</p>
-    <form onSubmit={calculate} className="exam-age-form">
+    <form onSubmit={calculate} onChange={() => { setResult(""); setError(""); }} className="exam-age-form">
       <div className="field-row"><label className="field-label">Date of birth<input type="date" required value={birth} onChange={e => setBirth(e.target.value)}/></label>
         <label className="field-label">Cut-off date<input type="date" required value={cutoff} onChange={e => setCutoff(e.target.value)}/></label></div>
       <label className="field-label">Category<select value={category} onChange={e => setCategory(e.target.value)}>

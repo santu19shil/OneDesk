@@ -42,7 +42,7 @@ export async function compressPdf(file: File, limit: number, progress: (value: n
         const quality = attempt === 0 ? low : (low + high) / 2;
         const output = await PDFDocument.create();
         for (const item of pages) {
-          const canvas = scaledCanvas(item.canvas, scale);
+          const canvas = scaledCanvas(item.canvas, scale, true);
           try {
             const blob = await canvasBlob(canvas, "image/jpeg", quality);
             const image = await output.embedJpg(await blob.arrayBuffer());

@@ -65,7 +65,9 @@ export function QRGenerator() {
         const svg = await QRCode.toString(content, { type: "svg", width: size, margin: 4, errorCorrectionLevel: level });
         downloadBlob(new Blob([svg], { type: "image/svg+xml" }), "qr-code.svg");
       } else {
-        const blob = await new Promise<Blob>((resolve, reject) => canvas.current?.toBlob(b => b ? resolve(b) : reject(new Error("Export failed")), "image/png"));
+        const target = canvas.current;
+        if (!target) throw new Error("Preview unavailable.");
+        const blob = await new Promise<Blob>((resolve, reject) => target.toBlob(b => b ? resolve(b) : reject(new Error("Export failed")), "image/png"));
         if (kind === "copy") await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
         else downloadBlob(blob, "qr-code.png");
       }

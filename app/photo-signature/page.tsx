@@ -3,7 +3,7 @@
 import { ToolFrame, ToolTitle, useWorkspaceParams } from "@/components/workspace-frame";
 
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { downloadBlob } from "@/lib/download";
 import { useIntake } from "@/components/intake";
 import { SizeTarget } from "@/components/size-target";
@@ -11,6 +11,7 @@ import { compressImage, formatBytes, targetBytes, type SizeUnit } from "@/lib/fi
 import { notify, recordProcessed } from "@/lib/feedback";
 import { useUniversalPrint } from "@/components/universal-print";
 import { WorkspaceLinks } from "@/components/workspace-links";
+import { validateLocalFile } from "@/lib/file-validation";
 
 const modes = [
   ["passport", "Passport photo"], ["signature", "Signature resizer"],
@@ -18,7 +19,7 @@ const modes = [
 ] as const;
 type Mode = (typeof modes)[number][0];
 const dimensions: Record<Mode, [number, number]> = {
-  passport: [350, 450], signature: [300, 100], resizer: [800, 800], converter: [0, 0], crop: [300, 300], compress: [0, 0],
+  passport: [350, 450], signature: [140, 60], resizer: [800, 800], converter: [0, 0], crop: [300, 300], compress: [0, 0],
 };
 const applicationPresets = [
   { label: "Passport · 35 × 45 mm", width: 413, height: 531, mm: 35, mode: "passport", target: "" },
@@ -29,6 +30,10 @@ const applicationPresets = [
 ] as const;
 
 export default function PhotoSignaturePage() {
+  return <Suspense fallback={<p role="status">Loading photo tools…</p>}><PhotoSignatureWorkspace/></Suspense>;
+}
+
+function PhotoSignatureWorkspace() {
   const openPrint = useUniversalPrint();
   const workspaceParams = useWorkspaceParams();
   const { file: incomingFile, clear } = useIntake();
@@ -51,30 +56,29 @@ export default function PhotoSignaturePage() {
   const [contrast, setContrast] = useState(false);
   const [printWidth, setPrintWidth] = useState("35");
   const sizeLimited = mode === "compress" || (limitEnabled && (mode === "passport" || mode === "signature"));
+  /* eslint-disable react-hooks/set-state-in-effect -- Adopt files queued by the intake provider. */
   useEffect(() => {
-    if (incomingFile && /\.(jpe?g|png|webp)$/i.test(incomingFile.name)) {
+    if (incomingFile) {
+      try { validateLocalFile(incomingFile, "photo"); }
+      catch (error) { setMessage(error instanceof Error ? error.message : "Invalid image."); clear(); return; }
       // Adopt the local file supplied by the portal.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFile(incomingFile);
       clear();
     }
   }, [incomingFile, clear]);
+  /* eslint-enable react-hooks/set-state-in-effect */
   useEffect(() => {
     const params = new URLSearchParams(workspaceParams?.toString() ?? window.location.search);
-    const found = modes.find(([id]) => id === params.get("tool"));
-    if (found) {
-      // Restore the requested mode after hydration.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMode(found[0]);
-      setWidth(String(dimensions[found[0]][0]));
-      setHeight(String(dimensions[found[0]][1]));
-    }
-    if (params.has("target")) {
-      setTarget(params.get("target") || "50");
-      setLimitEnabled(true);
-      if (found?.[0] === "signature") { setWidth("140"); setHeight("60"); setContrast(true); }
-    }
-    if (params.get("stamp") === "1") setStamp(true);
+    const next = modes.find(([id]) => id === params.get("tool"))?.[0] ?? "passport";
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMode(next);
+    setWidth(String(dimensions[next][0]));
+    setHeight(String(dimensions[next][1]));
+    setTarget(params.get("target") || "50");
+    setUnit("KB"); setLimitEnabled(params.has("target"));
+    setContrast(next === "signature" && params.has("target"));
+    setStamp(params.get("stamp") === "1");
+    setMessage("");
   }, [workspaceParams]);
   function changeMode(next: Mode) {
     setMode(next); setFile(null); setMessage("");
@@ -87,14 +91,15 @@ export default function PhotoSignaturePage() {
       setMode(next === "photo" ? "passport" : "signature");
       const size = dimensions[next === "photo" ? "passport" : "signature"];
       setWidth(String(size[0])); setHeight(String(size[1]));
+      setTarget(next === "photo" ? "50" : "20"); setUnit("KB"); setLimitEnabled(true);
+      setFormat("jpeg"); setContrast(next === "signature");
     }
   }
   function chooseFile(next: File | undefined) {
     setMessage(""); setFile(null);
     if (!next) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(next.type) || next.size > 10 * 1024 * 1024) {
-      setMessage("Choose a JPEG, PNG or WebP image up to 10 MB."); return;
-    }
+    try { validateLocalFile(next, "photo"); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Invalid image."); return; }
     setFile(next);
   }
   async function processImage(print = false) {
@@ -106,6 +111,8 @@ export default function PhotoSignaturePage() {
       await new Promise<void>((resolve, reject) => {
         image.onload = () => resolve(); image.onerror = () => reject(new Error("The image could not be read.")); image.src = url;
       });
+      if (image.width * image.height > 32000000 || Math.max(image.width, image.height) > 8192)
+        throw new Error("Image dimensions exceed 8192 pixels or 32 megapixels.");
       const originalSize = mode === "converter" || mode === "compress";
       const w = originalSize ? image.width : Number(width);
       const h = originalSize ? image.height : Number(height);
@@ -155,10 +162,14 @@ export default function PhotoSignaturePage() {
       if (compress) {
         setProgress(0);
         const limit = targetBytes(target, unit);
-        blob = await compressImage(canvas, "image/" + (format === "webp" ? "webp" : "jpeg"), limit, setProgress);
+        const presetMinimum = unit === "KB" && mode === "passport" && target === "50" ? 20 * 1024 :
+          unit === "KB" && mode === "signature" && target === "20" ? 10 * 1024 : undefined;
+        blob = await compressImage(canvas, "image/" + (format === "webp" ? "webp" : "jpeg"), limit, setProgress,
+          presetMinimum ? { minBytes: presetMinimum, preserveDimensions: true } : undefined);
         if (blob.size > limit) throw new Error("Unable to meet the target.");
       } else blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/" + format, Number(quality) / 100));
       if (!blob) throw new Error("Image export failed.");
+      if (!compress && blob.type !== "image/" + format) throw new Error("This output format is unavailable in your browser.");
       const extension = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
       if (print) {
         const mm = Number(printWidth);
@@ -191,7 +202,7 @@ export default function PhotoSignaturePage() {
           <select value={preset} onChange={e => applyPreset(e.target.value)}>
             <option value="default">Current dimensions</option>
             <option value="photo">Photo · 350 × 450 px</option>
-            <option value="signature">Signature · 300 × 100 px</option>
+            <option value="signature">Signature · 140 × 60 px</option>
             <option value="custom">Custom dimensions</option>
           </select>
         </label>}

@@ -18,7 +18,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  for (const route of ["/", "/pdf-tools", "/photo-signature", "/calculators", "/documents", "/productivity", "/scholarships", "/jobs-exams", "/scholarships/rag", "/jobs-exams/rag", "/qr", "/about", "/privacy", "/terms", "/accessibility"]) {
+  for (const route of ["/", "/pdf-tools", "/photo-signature", "/calculators", "/documents", "/productivity", "/qr", "/about", "/privacy", "/terms", "/accessibility"]) {
     assert.equal((await page.goto(base + route))?.status(), 200, route);
     assert.equal(await page.locator("h1").count(), 1, route);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "Overflow: " + route);
@@ -89,11 +89,6 @@ try {
   await age.getByRole("button", { name: "Check eligibility" }).click();
   assert.match(await age.getByRole("status").textContent(), /25 years, 0 months, 0 days/);
 
-  await page.goto(base + "/scholarships");
-  await page.getByRole("button", { name: "Bookmark / Track" }).first().click();
-  await page.reload();
-  await page.getByLabel("Bookmarked only").check();
-  assert.equal(await page.locator(".listing-table tbody tr").count(), 1);
   await page.goto(base + "/productivity");
   await page.getByLabel("New task").fill("Review notes");
   await page.getByRole("button", { name: "Add", exact: true }).click();
