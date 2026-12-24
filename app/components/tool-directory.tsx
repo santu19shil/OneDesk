@@ -35,7 +35,7 @@ export function ToolDirectory() {
   return (
     <main className="portal-width">
       <section className="directory-hero">
-        <h1>OneDesk</h1>
+        <h1>Document, Photo & Exam Utilities</h1>
         <p>Every tool you need for PDFs, photos, and exam forms—100% local.</p>
       </section>
       <div className="category-tabs" role="group" aria-label="Filter tools">

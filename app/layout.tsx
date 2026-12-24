@@ -44,6 +44,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <UniversalPrintProvider>
               <WorkstationProvider>
                 <a className="skip-link" href="#content">Skip to content</a>
+                <script type="application/ld+json">
+                  {"@context":"https://schema.org","@type":"WebApplication","name":"OneDesk","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free browser-based PDF tools, exam photo and signature resizer, A4 passport photo sheet maker, and cut-off age calculator."}
+                </script>
                 <Header />
                 <div id="content" className="site-content">
                   <PageBreadcrumb />
@@ -55,18 +58,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       <h2>PDF & Docs</h2>
                       <Link href="/pdf-tools">PDF Tools</Link>
                       <Link href="/document-scanner">Document Scanner</Link>
-                      <Link href="/mixed-photo-sheets">Photo & Print Sheet</Link>
+                      <Link href="/documents">Documents</Link>
                     </section>
                     <section>
                       <h2>Exam & Photo</h2>
                       <Link href="/photo-signature">Photo & Signature</Link>
-                      <Link href="/calculators">Calculators</Link>
-                      <Link href="/qr">QR Code Generator</Link>
+                      <Link href="/mixed-photo-sheets">Photo & Print Sheet</Link>
                     </section>
                     <section>
-                      <h2>Documents & Forms</h2>
-                      <Link href="/documents">Documents</Link>
+                      <h2>Utilities</h2>
                       <Link href="/text-files">File & Text Utilities</Link>
+                      <Link href="/calculators">Calculators</Link>
+                      <Link href="/qr">QR Code Generator</Link>
                     </section>
                     <section>
                       <h2>Info</h2>

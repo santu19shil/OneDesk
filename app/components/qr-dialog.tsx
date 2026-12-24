@@ -20,14 +20,14 @@ export function QRProvider({ children }: { children: React.ReactNode }) {
     if (open && el && !el.open) el.showModal();
     if (!open && el?.open) el.close();
   }, [open]);
-  return <QRContext.Provider value={show}>{children}
+  return <QRContext.Provider value={show}>{open && (
     <dialog ref={dialog} className="portal-dialog" aria-label="QR Generator" aria-modal="true"
       onClose={() => { setOpen(false); previous.current?.focus(); }}
       onClick={e => { if (e.target === dialog.current) setOpen(false); }}>
       <div className="modal-heading"><h2>QR Generator</h2><button className="plain-button" aria-label="Close QR Generator" onClick={() => setOpen(false)}><X size={18}/></button></div>
       {open && <QRGenerator/>}
     </dialog>
-  </QRContext.Provider>;
+  )}</QRContext.Provider>;
 }
 
 export function QRGenerator() {
