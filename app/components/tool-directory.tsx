@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
@@ -8,6 +9,8 @@ import { Input } from "@/components/u/ui/input";
 import { tools } from "./tool-catalog";
 import { useWorkstation } from "./workstation-navigation";
 import { FileIntake } from "./intake";
+import Link from "next/link";
+import { FilePlus, ArrowUpRight } from "lucide-react";
 
 const categories = ["All Tools", "PDF & Docs", "Photo & Signature", "Document & Forms", "File & Text Utilities", "Calculators", "QR Generator"] as const;
 const entries = [
@@ -54,7 +57,7 @@ export function ToolDirectory() {
                 href={entry.href}
                 className="directory-card"
                 data-category={entry.category}
-                onClick={event => visit(event, entry.href)}
+                onClick={(event: React.MouseEvent<HTMLAnchorElement>) => visit(event, entry.href)}
               >
                 <span className="card-top">
                   <span className="card-icon">
