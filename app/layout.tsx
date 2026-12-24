@@ -26,7 +26,7 @@ export const metadata = {
   verification: {
     google: "r3Iz5bXCzNWbDR_ZMsdHdXdExci6gjm9ID1TfeQxzF4",
   },
-  metadataBase: new URL("https://one-desk-ruddy.vercel.app"),
+  metadataBase: new URL("https://deskplix.vercel.app"),
   title: { default: "Deskplix — Document, Photo & Exam Utilities" },
   description: "Free browser-based tools for PDF editing, exam photos, signatures, and cut-off age calculation. 100% local processing, no uploads.",
   robots: {
