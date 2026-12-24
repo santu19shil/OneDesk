@@ -431,26 +431,66 @@ export default function CalculatorsPage() {
               Generate QR codes for URLs, text, contact information, or Wi-Fi networks
             </p>
 
+            <p className="text-sm text-muted-foreground mb-4">
+              Select the type of QR code you want to generate:
+            </p>
+
             <div className="grid grid-cols-2 gap-2 mb-4">
-              {Object.entries(qrData).map(([key, data]) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={cn(
-                    "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    activeQRType === key === "url" && "bg-primary text-primary-foreground",
-                    activeQRType === key === "text" && "bg-primary text-primary-foreground",
-                    activeQRType === key === "contact" && "bg-primary text-primary-foreground",
-                    activeQRType === key === "wifi" && "bg-primary text-primary-foreground",
-                    "hover:bg-primary/10 hover:text-primary",
-                    "disabled:opacity-50 disabled:pointer-events-none"
-                  )}
-                  onClick={() => setActiveQRType(key as QRType)}
-                  aria-label={data.title}
-                >
-                  {data.title}
-                </button>
-              ))
+              <button
+                type="button"
+                className={cn(
+                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  activeQRType === "url" && "bg-primary text-primary-foreground",
+                  activeQRType === "text" && "bg-primary text-primary-foreground",
+                  activeQRType === "contact" && "bg-primary text-primary-foreground",
+                  activeQRType === "wifi" && "bg-primary text-primary-foreground",
+                  "hover:bg-primary/10 hover:text-primary",
+                  "disabled:opacity-50 disabled:pointer-events-none"
+                )}
+                onClick={() => setActiveQRType("url")}
+                aria-label="URL QR Code"
+              >
+                URL
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  activeQRType === "text" && "bg-primary text-primary-foreground",
+                  "hover:bg-primary/10 hover:text-primary",
+                  "disabled:opacity-50 disabled:pointer-events-none"
+                )}
+                onClick={() => setActiveQRType("text")}
+                aria-label="Text QR Code"
+              >
+                Text
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  activeQRType === "contact" && "bg-primary text-primary-foreground",
+                  "hover:bg-primary/10 hover:text-primary",
+                  "disabled:opacity-50 disabled:pointer-events-none"
+                )}
+                onClick={() => setActiveQRType("contact")}
+                aria-label="Contact QR Code"
+              >
+                Contact
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  activeQRType === "wifi" && "bg-primary text-primary-foreground",
+                  "hover:bg-primary/10 hover:text-primary",
+                  "disabled:opacity-50 disabled:pointer-events-none"
+                )}
+                onClick={() => setActiveQRType("wifi")}
+                aria-label="Wi-Fi QR Code"
+              >
+                Wi-Fi
+              </button>
             </div>
 
             <Input

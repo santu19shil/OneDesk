@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Input } from "@/components/u/ui/input";
 import { Card } from "@/components/u/ui/card";
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef } from "react";
 import { PDFDocument, Times, rgb, Degree } from "pdf-lib";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
@@ -23,7 +23,7 @@ export default function PdfToolsPage() {
   const handleFileSelect = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>, toolId: string) => {
       const files = Array.from(e.target.files ?? []);
-      if (files.length === 0) return;
+      if (!files.length) return;
 
       const validFiles = files.filter(
         (f) => ACCEPTED_TYPES.includes(f.type) || f.name.endsWith(".pdf")
@@ -63,20 +63,22 @@ export default function PdfToolsPage() {
         let resultPdf: PDFDocument | null = null;
 
         switch (item.toolId) {
-          case "merge":
+          case "merge": {
             if (state.files.length < 2) {
               alert("Please select at least 2 PDF files to merge.");
               return;
             }
             const mergePdfDoc = await PDFDocument.load(arrayBuffer);
-            state.files.forEach((other) => {
-              if (other.file.name !== item.file.name) {
-                try {
-                  const otherDoc = await PDFDocument.load(other.file.arrayBuffer());
-                  mergePdfDoc.getPages().push(...otherDoc.getPages());
-                } catch {}
-              }
+
+            // Merge all other files using Promise.all
+            const otherPromises = state.files
+              .filter((f) => f.file.name !== item.file.name)
+              .map((f) => PDFDocument.load(f.file.arrayBuffer()));
+            const otherDocs = await Promise.all(otherPromises);
+            otherDocs.forEach((otherDoc) => {
+              mergePdfDoc.getPages().push(...otherDoc.getPages());
             });
+
             const mergeBytes = await mergePdfDoc.save();
             const mergeUrl = URL.createObjectURL(new Blob([mergeBytes]));
             const mergeLink = document.createElement("a");
@@ -85,6 +87,7 @@ export default function PdfToolsPage() {
             mergeLink.click();
             URL.revokeObjectURL(mergeUrl);
             break;
+          }
 
           case "split":
             const splitPdfDoc = await PDFDocument.load(arrayBuffer);
@@ -145,7 +148,9 @@ export default function PdfToolsPage() {
               .filter((f) => f.toolId === "delete")
               .map((f) => f.index!)
               .filter((i) => i !== -1);
-            pagesToKeep.forEach((idx) => delete deletePdfDoc.getPages()[idx]);
+            // Remove pages at the kept indices (in reverse order to avoid index shifting)
+            const pagesToRemove = [...pagesToKeep].sort((a, b) => b - a);
+            pagesToRemove.forEach((idx) => delete deletePdfDoc.getPages()[idx]);
             const deleteBytes = await deletePdfDoc.save();
             const deleteUrl = URL.createObjectURL(new Blob([deleteBytes]));
             const deleteLink = document.createElement("a");

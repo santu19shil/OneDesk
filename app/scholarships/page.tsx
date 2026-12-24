@@ -1,6 +1,9 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
+import { Input } from "@/components/u/ui/input";
 import { useState } from "react";
 
 type Scholarship = {
@@ -200,7 +203,7 @@ export default function ScholarshipsPage() {
             </select>
           </div>
 
-          <div className="mt-6">
+          <div>
             <label className="text-sm text-muted-foreground mb-2">Search</label>
             <Input
               placeholder="Search scholarships..."
@@ -276,16 +279,14 @@ export default function ScholarshipsPage() {
                   href={scholarship.officialLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:text-primary/90 transition-colors"
-                >
+                  className="text-primary hover:text-primary/90 transition-colors">
                   Apply Now →
                 </a>
                 <a
                   href={scholarship.notification}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors ml-3"
-                >
+                  className="text-muted-foreground hover:text-primary transition-colors ml-3">
                   Notification →
                 </a>
               </div>
@@ -301,7 +302,8 @@ export default function ScholarshipsPage() {
           <div className="mt-8 pt-8 border-t border-border">
             <p className="text-sm text-muted-foreground">
               {" "}
-              {" "}
+              Note: Application deadlines and eligibility criteria are subject to change.
+              Always verify details on the official source.
             </p>
           </div>
         </div>

@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
@@ -250,7 +252,7 @@ export default function JobsExamsPage() {
                       "text-xs px-2 py-1 rounded",
                       job.verified ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive",
                     )}
-                  >
+                    >
                     {job.verified ? "Verified" : "Unverified"}
                   </span>
                   <span className="text-xs text-muted-foreground">
@@ -263,8 +265,7 @@ export default function JobsExamsPage() {
                     href={job.applicationLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:text-primary/90 transition-colors flex items-center gap-1"
-                  >
+                    className="text-primary hover:text-primary/90 transition-colors flex items-center gap-1">
                     Apply Now
                     <svg className="w-3 h-3" viewBox="0 0 24 24">
                       <path d="M9 18l6-6-6-6m5 3h3v3h-3zm-5-9h3v3h-3zm3.5 2.5l3.2-3.2L15 6.5l-3.3 3.3L5.5 1.8z" />
@@ -274,8 +275,7 @@ export default function JobsExamsPage() {
                     href={job.officialNotification}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-primary transition-colors"
-                  >
+                    className="text-muted-foreground hover:text-primary transition-colors">
                     Notification
                   </a>
                 </div>

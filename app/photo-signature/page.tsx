@@ -260,7 +260,7 @@ export default function PhotoSignaturePage() {
                     }
                     aria-label="Width in pixels"
                   />
-                  }
+                  />
                   <label className="text-xs text-muted-foreground">Height</label>
                   <Input
                     type="number"
@@ -338,9 +338,7 @@ export default function PhotoSignaturePage() {
                         dimensions: { width: Number(e.target.value), height: state.dimensions.height },
                       })
                     }
-                    aria-label="Signature width"
-                  />
-                  }
+                    />
                   <label className="text-xs text-muted-foreground">Height</label>
                   <Input
                     type="number"
@@ -353,7 +351,7 @@ export default function PhotoSignaturePage() {
                         dimensions: { width: state.dimensions.width, height: Number(e.target.value) },
                       })
                     }
-                    aria-label="Signature height"
+                    />
                   />
                 </div>
               )}
@@ -525,7 +523,7 @@ export default function PhotoSignaturePage() {
               </button>
             </div>
           </div>
-        </Card>
+        </div>
       </div>
     </main>
   );
