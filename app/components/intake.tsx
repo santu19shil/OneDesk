@@ -40,7 +40,7 @@ async function inspect(file: File): Promise<Inspection> {
   finally { bitmap.close(); }
 }
 
-export function FileIntake() {
+export function FileIntake({ compact = false }: { compact?: boolean }) {
   const { queue } = useIntake();
   const { openTool } = useWorkstation();
   const sequence = useRef(0);
@@ -53,7 +53,15 @@ export function FileIntake() {
     setResult(null); setError(""); setBusy(false);
     if (files.length !== 1) { setError("Choose one file to inspect."); return; }
     setBusy(true);
-    try { const info = await inspect(files[0]); if (id === sequence.current) setResult(info); }
+    try {
+      const info = await inspect(files[0]);
+      if (id === sequence.current) {
+        if (compact) {
+          queue(info.file);
+          openTool(info.pdf ? "/pdf-tools?tool=merge" : "/photo-signature?tool=passport");
+        } else setResult(info);
+      }
+    }
     catch (e) {
       if (id === sequence.current) setError(e instanceof Error && e.name === "PasswordException" ?
         "This PDF is password-protected. Choose an unlocked copy." : e instanceof Error ? e.message : "Unable to read this file.");
@@ -78,6 +86,20 @@ export function FileIntake() {
       const data = new DataTransfer(); data.items.add(file); await inspectFiles(data.files);
     } catch { setError("Could not create the sample file."); }
   }
+  if (compact) return <section className="quick-drop" aria-label="Quick File Drop"
+    data-dragging={dragging}
+    onDragOver={e => { e.preventDefault(); setDragging(true); }}
+    onDragLeave={() => setDragging(false)}
+    onDrop={e => { e.preventDefault(); setDragging(false); void inspectFiles(e.dataTransfer.files); }}>
+    <strong>Quick File Drop</strong><span className="drop-hint">Drop PDF or image</span>
+    <label className="drop-select">Select file<input type="file"
+      accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+      onChange={e => { if (e.target.files?.length) void inspectFiles(e.target.files); e.target.value = ""; }}/></label>
+    <button onClick={() => void sample("photo")}>Sample photo</button>
+    <button onClick={() => void sample("pdf")}>Sample PDF</button>
+    {busy && <span role="status">Opening file…</span>}
+    {error && <span className="error-text" role="alert">{error}</span>}
+  </section>;
   return <section className="intake-panel" aria-labelledby="intake-title">
     <h2 id="intake-title">Smart Quick File Intake</h2>
     <div className="intake-drop" data-dragging={dragging}

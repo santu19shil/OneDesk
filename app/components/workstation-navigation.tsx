@@ -45,7 +45,7 @@ export function WorkstationProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("onedesk.recent-tools", JSON.stringify(next)); setRecent(next);
     } catch { setRecent(previous => [path, ...previous.filter(p => p !== path)].slice(0, 5)); }
     if (path === "/qr") { openQR(); return; }
-    if (pathname !== "/") { router.push(href); return; }
+    if (pathname !== "/" || !document.getElementById("workstation")) { router.push(href); return; }
     setActive(path);
     setPanes(previous => {
       const current = previous[path];

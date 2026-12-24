@@ -1,8 +1,10 @@
-import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid, TextCursorInput } from "lucide-react";
+import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid, TextCursorInput, GraduationCap, BriefcaseBusiness } from "lucide-react";
 
 export const groups = ["Document, PDF & Image Processing", "Education, Scholarships & Recruitment Portals", "Calculators & Workspace Utilities"] as const;
 
 export const tools = [
+  { code: "UTIL-15", href: "/scholarships", title: "Scholarships", description: "Browse scholarship listings and links to official application portals.", formats: ["WEB"], group: groups[1], icon: GraduationCap, keywords: "education scholarship official" },
+  { code: "UTIL-16", href: "/jobs-exams", title: "Jobs & Exams", description: "Find recruitment notices, exam information and official application links.", formats: ["WEB"], group: groups[1], icon: BriefcaseBusiness, keywords: "government recruitment exam jobs" },
   { code: "UTIL-14", href: "/id-card-studio", title: "ID Card Layout Studio", description: "Prepare organization cards with front and back layouts.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: LayoutGrid, keywords: "school employee visitor card print badge" },
   { code: "UTIL-13", href: "/text-files", title: "File & Text Utilities", description: "Clean text, make checklists and rename files in batches.", formats: ["TXT", "ZIP"], group: groups[2], icon: TextCursorInput, keywords: "unicode hindi word count character rename checklist" },
   { code: "UTIL-12", href: "/print-studio", title: "Universal Print Studio", description: "Preview, arrange, print and save local documents as PDF.", formats: ["PDF", "JPG", "TXT"], group: groups[0], icon: Printer, keywords: "print printer booklet pages per sheet pdf save layout" },

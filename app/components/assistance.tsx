@@ -19,6 +19,5 @@ export function Assistance() {
       <div className="assistance-trust"><p><strong>Response Window:</strong> Typically within 2 hours (9:00 AM – 9:00 PM IST)</p>
         <p><strong>Strict Privacy Rule:</strong> Guided form &amp; document assistance only — never share OTPs, Aadhaar numbers, or passwords.</p></div>
     </div>
-    <small>Opens WhatsApp with your message. Avoid including IDs, passwords or documents.</small>
   </section>;
 }
