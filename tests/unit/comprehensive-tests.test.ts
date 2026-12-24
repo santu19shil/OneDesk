@@ -13,7 +13,7 @@ describe("PDF page selection", () => {
 
 describe("Tool search", () => {
   it("matches keywords and trims whitespace", () => {
-    expect(searchTools("  signature  ").map(tool => tool.href)).toEqual(["/photo-signature?tool=signature", "/photo-signature"]);
+    expect(searchTools("  signature  ").map(tool => tool.href)).toEqual(["/photo-signature?tool=signature", "/photo-signature?tool=signature&target=20", "/photo-signature"]);
   });
   it("returns an empty result for an unknown term", () => {
     expect(searchTools("unlisted-tool")).toEqual([]);

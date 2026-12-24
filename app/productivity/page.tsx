@@ -1,5 +1,8 @@
 "use client";
 
+import { ToolFrame, ToolTitle } from "@/components/workspace-frame";
+
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -80,8 +83,8 @@ export default function ProductivityPage() {
   function toggle(id: string) {
     setData(prev => ({ ...prev, [listKey]: prev[listKey].map(item => item.id === id ? { ...item, done: !item.done } : item) }));
   }
-  return <main>
-    <h1>Productivity</h1><p>Plan your work and keep notes in this browser.</p>
+  return <ToolFrame>
+    <ToolTitle>Productivity</ToolTitle><p>Plan your work and keep notes in this browser.</p>
     <div className="tool-workbench">
       <nav className="operation-nav" aria-label="Productivity tools">
         {sections.map(item => <button key={item} aria-pressed={section === item} onClick={() => { setSection(item); setDraft(""); }}>{item}</button>)}
@@ -116,5 +119,5 @@ export default function ProductivityPage() {
         <p className="storage-note">Workspace entries are saved in this browser when storage is available.</p>
       </section>
     </div>
-  </main>;
+  </ToolFrame>;
 }

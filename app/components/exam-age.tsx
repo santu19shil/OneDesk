@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { examAge } from "@/lib/exam-age";
+import { notify } from "@/lib/feedback";
 
 export function ExamAge() {
   const [birth, setBirth] = useState("");
@@ -17,6 +18,7 @@ export function ExamAge() {
       if (!min || !max || !Number.isInteger(Number(min)) || !Number.isInteger(Number(max)) || Number(min) < 0 || Number(max) < Number(min))
         throw new Error("Enter valid minimum and maximum ages from the notification.");
       const age = examAge(birth, cutoff);
+      notify("Age calculated: " + age.years + " years, " + age.months + " months, " + age.days + " days.");
       const eligible = age.years >= Number(min) && age.years <= Number(max);
       setResult(age.years + " years, " + age.months + " months, " + age.days + " days · " +
         (eligible ? "Within" : "Outside") + " the entered age limits for " + category + ".");

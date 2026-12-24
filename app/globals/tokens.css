@@ -1,21 +1,21 @@
 :root {
-  --bg-page: #F4F6F9;
+  --bg-page: #F8FAFC;
   --bg-surface: #FFFFFF;
   --bg-table-head: #E2E8F0;
   --bg-row: #F8FAFC;
-  --header-navy: #0B3B60;
-  --primary: #0B3B60;
-  --primary-rgb: 11 59 96;
-  --primary-hover: #072740;
+  --header-navy: #1E3A8A;
+  --primary: #1E3A8A;
+  --primary-rgb: 30 58 138;
+  --primary-hover: #172554;
   --text-primary: #0F172A;
   --text-secondary: #475569;
-  --border: #CBD5E1;
-  --border-rgb: 203 213 225;
+  --border: #E2E8F0;
+  --border-rgb: 226 232 240;
   --danger: #B42318;
   --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", Consolas, monospace;
-  --radius: 4px;
-  --content-width: 1200px;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  --radius: 6px;
+  --content-width: 80rem;
   --background: 210 40% 97%;
   --foreground: 222 47% 11%;
   --card: 0 0% 100%;
@@ -32,7 +32,7 @@
   --destructive: 5 75% 40%;
   --destructive-foreground: 0 0% 100%;
   --input: 214 32% 87%;
-  --ring: 206 79% 21%;
+  --ring: 224 64% 33%;
   --radius-md: var(--radius);
 }
 html { font-size: 16px; }

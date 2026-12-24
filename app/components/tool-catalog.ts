@@ -20,10 +20,18 @@ export const quickActions = [
   { title: "Age Calculator", href: "/calculators?tool=age", icon: CalendarDays },
 ] as const;
 
+export const presetActions = [
+  { title: "UPSC / SSC Photo 20–50 KB", href: "/photo-signature?tool=passport&target=50&stamp=1", icon: ScanFace },
+  { title: "Signature 10–20 KB", href: "/photo-signature?tool=signature&target=20", icon: PenLine },
+  { title: "PDF Compress < 200 KB", href: "/pdf-tools?tool=compress&target=200", icon: FilePlus },
+  { title: "Cut-Off Age Calculator", href: "/calculators?tool=exam-age#exam-age", icon: CalendarDays },
+] as const;
+
 export function searchTools(query: string) {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [...tools];
   const actions = quickActions.filter(action => action.title.toLowerCase().includes(normalized));
   const matches = tools.filter(tool => [tool.title, tool.description, tool.group, tool.keywords].join(" ").toLowerCase().includes(normalized));
-  return [...actions, ...matches];
+  const presets = presetActions.filter(action => action.title.toLowerCase().includes(normalized));
+  return [...actions, ...presets, ...matches];
 }

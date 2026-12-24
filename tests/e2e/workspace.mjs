@@ -34,7 +34,7 @@ try {
   const search = page.getByRole("dialog", { name: "Search tools" });
   await search.getByRole("combobox").fill("signature");
   await page.keyboard.press("Enter");
-  await page.waitForURL("**/photo-signature?tool=signature");
+  await page.getByRole("heading", { name: "Photo & Signature" }).waitFor();
 
   await page.getByRole("button", { name: "QR Generator" }).click();
   const qr = page.getByRole("dialog", { name: "QR Generator" });
@@ -56,7 +56,7 @@ try {
   const bytes = Buffer.from(await pdf.save({ useObjectStreams: false }));
   await page.goto(base);
   await page.locator(".intake-select input").setInputFiles({ name: "intake.pdf", mimeType: "application/pdf", buffer: bytes });
-  await page.waitForURL("**/pdf-tools?tool=compress");
+  await page.getByRole("button", { name: "Compress PDF < 200 KB" }).click();
   await page.locator(".file-list li").filter({ hasText: "intake.pdf" }).waitFor();
   await page.getByRole("button", { name: "20 KB" }).click();
   const pdfDownload = page.waitForEvent("download", { timeout: 120000 });

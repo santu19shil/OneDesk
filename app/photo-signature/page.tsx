@@ -1,10 +1,14 @@
 "use client";
 
+import { ToolFrame, ToolTitle, useWorkspaceParams } from "@/components/workspace-frame";
+
+
 import { useEffect, useState } from "react";
 import { downloadBlob } from "@/lib/download";
 import { useIntake } from "@/components/intake";
 import { SizeTarget } from "@/components/size-target";
 import { compressImage, formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
+import { notify } from "@/lib/feedback";
 
 const modes = [
   ["passport", "Passport photo"], ["signature", "Signature resizer"],
@@ -16,6 +20,7 @@ const dimensions: Record<Mode, [number, number]> = {
 };
 
 export default function PhotoSignaturePage() {
+  const workspaceParams = useWorkspaceParams();
   const { file: incomingFile, clear } = useIntake();
   const [mode, setMode] = useState<Mode>("passport");
   const [file, setFile] = useState<File | null>(null);
@@ -43,7 +48,7 @@ export default function PhotoSignaturePage() {
     }
   }, [incomingFile, clear]);
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(workspaceParams?.toString() ?? window.location.search);
     const found = modes.find(([id]) => id === params.get("tool"));
     if (found) {
       // Restore the requested mode after hydration.
@@ -57,7 +62,7 @@ export default function PhotoSignaturePage() {
       setLimitEnabled(true);
     }
     if (params.get("stamp") === "1") setStamp(true);
-  }, []);
+  }, [workspaceParams]);
   function changeMode(next: Mode) {
     setMode(next); setFile(null); setMessage("");
     setPreset("default");
@@ -135,12 +140,13 @@ export default function PhotoSignaturePage() {
       if (!blob) throw new Error("Image export failed.");
       const extension = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
       downloadBlob(blob, mode + "." + extension);
+      if (compress) notify("Image compressed: " + formatBytes(blob.size) + ".");
       setMessage(compress ? "Original: " + formatBytes(file.size) + " → Output: " + formatBytes(blob.size) + " (Target: " + target + " " + unit + ")" : "Image ready for download.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Image processing failed."); }
     finally { URL.revokeObjectURL(url); setBusy(false); }
   }
-  return <main>
-    <h1>Photo &amp; Signature</h1><p>Prepare images for applications and documents.</p>
+  return <ToolFrame>
+    <ToolTitle>Photo &amp; Signature</ToolTitle><p>Prepare images for applications and documents.</p>
     <div className="tool-workbench">
       <nav className="operation-nav" aria-label="Image tools">
         {modes.map(([id, label]) => <button key={id} aria-pressed={mode === id} disabled={busy} onClick={() => changeMode(id)}>{label}</button>)}
@@ -178,5 +184,5 @@ export default function PhotoSignaturePage() {
         {message && <p role="status" className="metrics">{message}</p>}
       </section>
     </div>
-  </main>;
+  </ToolFrame>;
 }

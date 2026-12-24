@@ -1,5 +1,8 @@
 "use client";
 
+import { ToolFrame, ToolTitle, useWorkspaceParams } from "@/components/workspace-frame";
+
+
 import { useEffect, useState } from "react";
 import { PDFDocument, degrees, rgb } from "pdf-lib";
 import { parsePages } from "@/lib/pdf-pages";
@@ -8,6 +11,7 @@ import { useIntake } from "@/components/intake";
 import { SizeTarget } from "@/components/size-target";
 import { compressPdf } from "@/lib/compress-pdf";
 import { formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
+import { notify } from "@/lib/feedback";
 
 const operations = [
   ["merge", "Merge PDF"], ["split", "Split PDF"], ["rotate", "Rotate PDF"],
@@ -19,6 +23,7 @@ type Operation = (typeof operations)[number][0];
 
 
 export default function PdfToolsPage() {
+  const workspaceParams = useWorkspaceParams();
   const { file: incomingFile, clear } = useIntake();
   const [operation, setOperation] = useState<Operation>("merge");
   const [files, setFiles] = useState<File[]>([]);
@@ -41,12 +46,12 @@ export default function PdfToolsPage() {
   // Apply the requested tool after hydration on statically rendered pages.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    const value = new URLSearchParams(window.location.search).get("tool");
+    const value = new URLSearchParams(workspaceParams?.toString() ?? window.location.search).get("tool");
     const found = operations.find(([id]) => id === value);
     if (found) setOperation(found[0]);
-    const target = new URLSearchParams(window.location.search).get("target");
+    const target = new URLSearchParams(workspaceParams?.toString() ?? window.location.search).get("target");
     if (target) setTarget(target);
-  }, []);
+  }, [workspaceParams]);
   /* eslint-enable react-hooks/set-state-in-effect */
   function selectOperation(next: Operation) {
     setOperation(next); setFiles([]); setPages(""); setText(""); setMessage("");
@@ -68,6 +73,7 @@ export default function PdfToolsPage() {
         const output = await compressPdf(files[0], limit, setProgress);
         if (output.size > limit) throw new Error("Unable to meet the target.");
         downloadBlob(output, "compressed.pdf");
+        notify("PDF compressed: " + formatBytes(output.size) + ".");
         setMessage("Original: " + formatBytes(files[0].size) + " → Output: " + formatBytes(output.size) + " (Target: " + target + " " + unit + ")");
         return;
       }
@@ -126,8 +132,8 @@ export default function PdfToolsPage() {
     }
     finally { setBusy(false); }
   }
-  return <main>
-    <h1>PDF Tools</h1><p>Process PDF files in your browser.</p>
+  return <ToolFrame>
+    <ToolTitle>PDF Tools</ToolTitle><p>Process PDF files in your browser.</p>
     <div className="tool-workbench">
       <nav className="operation-nav" aria-label="PDF operations">
         {operations.map(([id, label]) => <button key={id} type="button" aria-pressed={operation === id} onClick={() => selectOperation(id)} disabled={busy}>{label}</button>)}
@@ -153,5 +159,5 @@ export default function PdfToolsPage() {
         {message && <p role="status" className={operation === "compress" ? "metrics" : undefined}>{message}</p>}
       </section>
     </div>
-  </main>;
+  </ToolFrame>;
 }

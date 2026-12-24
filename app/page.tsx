@@ -1,9 +1,8 @@
-import { ServiceDirectory } from "@/components/service-directory";
-import { FileIntake } from "@/components/intake";
+import { CommandHero, Workstation } from "@/components/workstation";
 
 export default function HomePage() {
-  return <main className="portal-width portal-workspace">
-    <ServiceDirectory/>
-    <FileIntake/>
+  return <main className="portal-width portal-home">
+    <CommandHero/>
+    <Workstation/>
   </main>;
 }

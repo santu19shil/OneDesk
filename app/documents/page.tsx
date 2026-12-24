@@ -1,5 +1,8 @@
 "use client";
 
+import { ToolFrame, ToolTitle } from "@/components/workspace-frame";
+
+
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
@@ -188,11 +191,11 @@ export default function DocumentsPage() {
   }, [activeTemplate, inputs]);
 
   return (
-    <main className="py-8">
+    <ToolFrame className="py-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold tracking-tight mb-6">
+        <ToolTitle className="text-3xl font-bold tracking-tight mb-6">
           Document Creation
-        </h1>
+        </ToolTitle>
         <p className="text-muted-foreground mb-8">
           Create professional documents, resumes, letters, and templates — all in your browser.
         </p>
@@ -268,6 +271,6 @@ export default function DocumentsPage() {
           ))}
         </div>
       </div>
-    </main>
+    </ToolFrame>
   );
 }

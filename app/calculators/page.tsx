@@ -1,11 +1,15 @@
 "use client";
 
+import { ToolFrame, ToolTitle, useWorkspaceParams } from "@/components/workspace-frame";
+
+
 import { QRButton } from "@/components/qr-dialog";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
 import { useState, useCallback, useEffect } from "react";
 import { ExamAge } from "@/components/exam-age";
+import { notify } from "@/lib/feedback";
 
 // Calculator Types
 type CalculatorType =
@@ -165,6 +169,7 @@ const textToolData: Record<TextToolType, {
 };
 
 export default function CalculatorsPage() {
+  const workspaceParams = useWorkspaceParams();
   const [activeCalculator, setActiveCalculator] = useState<CalculatorType>("percentage");
   const [calcValues, setCalcValues] = useState<Record<string, number>>({
     "percentage-part": 0,
@@ -196,10 +201,10 @@ export default function CalculatorsPage() {
   // Resolve URL defaults after hydration so the static page remains stable.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    const tool = new URLSearchParams(window.location.search).get("tool");
+    const tool = new URLSearchParams(workspaceParams?.toString() ?? window.location.search).get("tool");
     if (tool && Object.hasOwn(calculatorData, tool)) setActiveCalculator(tool as CalculatorType);
     setCalcValues(values => ({ ...values, "age-current-year": new Date().getFullYear() }));
-  }, []);
+  }, [workspaceParams]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleCalculate = useCallback(() => {
@@ -229,6 +234,7 @@ export default function CalculatorsPage() {
         setError("Enter valid values."); return;
       }
       setResult(calculated);
+      if (activeCalculator === "age") notify("Age calculated: " + calculated + " years.");
       setError(null);
     } catch {
       setError("Calculation error");
@@ -245,11 +251,11 @@ export default function CalculatorsPage() {
   }, [calcValues]);
 
   return (
-    <main className="py-8">
+    <ToolFrame className="py-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold tracking-tight mb-6">
+        <ToolTitle className="text-3xl font-bold tracking-tight mb-6">
           Everyday Utility Tools
-        </h1>
+        </ToolTitle>
         <p className="text-muted-foreground mb-8">
           Calculators, text utilities, and QR code generator — all processing happens
           in your browser.
@@ -329,7 +335,7 @@ export default function CalculatorsPage() {
 
         <section className="work-panel"><h2>QR Code Generator</h2><QRButton/></section>
       </div>
-    </main>
+    </ToolFrame>
   );
 }
 
