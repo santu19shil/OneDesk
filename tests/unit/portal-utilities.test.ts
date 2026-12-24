@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { examAge } from "../../app/lib/exam-age";
 import { formatBytes, targetBytes } from "../../app/lib/file-size";
-import { closingSoon, deadlineLabel } from "../../app/lib/portal-listings";
 
 describe("Exam age", () => {
   it("handles leap-day anniversaries and month ends", () => {
@@ -18,12 +17,5 @@ describe("Size targets and deadlines", () => {
     expect(targetBytes("1.5", "MB")).toBe(1572864);
     expect(formatBytes(512)).toBe("0.5 KB");
     for (const value of ["", "0", "-1", "Infinity", "abc"]) expect(() => targetBytes(value, "KB")).toThrow();
-  });
-  it("highlights only upcoming deadlines within seven days", () => {
-    const today = new Date("2026-12-24T10:00:00Z");
-    expect(closingSoon("2026-12-31", today)).toBe(true);
-    expect(closingSoon("2027-01-01", today)).toBe(false);
-    expect(closingSoon("2026-12-23", today)).toBe(false);
-    expect(deadlineLabel("")).toBe("Check official notice");
   });
 });

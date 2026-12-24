@@ -11,7 +11,7 @@ import { useIntake } from "@/components/intake";
 import { SizeTarget } from "@/components/size-target";
 import { compressPdf } from "@/lib/compress-pdf";
 import { formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
-import { notify } from "@/lib/feedback";
+import { notify, recordProcessed } from "@/lib/feedback";
 
 const operations = [
   ["merge", "Merge PDF"], ["split", "Split PDF"], ["rotate", "Rotate PDF"],
@@ -73,6 +73,7 @@ export default function PdfToolsPage() {
         const output = await compressPdf(files[0], limit, setProgress);
         if (output.size > limit) throw new Error("Unable to meet the target.");
         downloadBlob(output, "compressed.pdf");
+        recordProcessed(files.reduce((sum, file) => sum + file.size, 0));
         notify("PDF compressed: " + formatBytes(output.size) + ".");
         setMessage("Original: " + formatBytes(files[0].size) + " → Output: " + formatBytes(output.size) + " (Target: " + target + " " + unit + ")");
         return;
@@ -125,6 +126,7 @@ export default function PdfToolsPage() {
       }
       const bytes = await output.save();
       downloadBlob(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }), operation + ".pdf");
+      if (operation === "merge" || operation === "image") recordProcessed(files.reduce((sum, file) => sum + file.size, 0));
       setMessage("Your PDF is ready.");
     } catch (error) {
       const detail = error instanceof Error ? error.message : "Unable to process this file.";

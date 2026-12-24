@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useCallback, useContext, useRef, useState } from "react";
-import { formatBytes } from "@/lib/file-size";
 import { useWorkstation } from "./workstation-navigation";
 
 type Intake = { file: File | null; queue: (file: File) => void; clear: () => void };
@@ -17,11 +16,11 @@ export function useIntake() {
   return context;
 }
 
-type Inspection = { file: File; format: string; width: number; height: number; pdf: boolean };
+type Inspection = { file: File; format: string; width: number; height: number; pdf: boolean; pages?: number };
 async function inspect(file: File): Promise<Inspection> {
   const pdf = /\.pdf$/i.test(file.name);
-  const image = /\.(jpe?g|png)$/i.test(file.name);
-  if (!pdf && !image) throw new Error("Choose a PDF, JPG or PNG file.");
+  const image = /\.(jpe?g|png|webp)$/i.test(file.name);
+  if (!pdf && !image) throw new Error("Choose a PDF, JPG, PNG or WebP file.");
   if (!file.size) throw new Error("This file is empty.");
   if (image && file.size > 10 * 1024 * 1024) throw new Error("Images must be 10 MB or smaller.");
   if (pdf) {
@@ -32,11 +31,11 @@ async function inspect(file: File): Promise<Inspection> {
       const doc = await task.promise;
       const page = await doc.getPage(1);
       const viewport = page.getViewport({ scale: 4 / 3 });
-      return { file, format: "PDF", width: Math.round(viewport.width), height: Math.round(viewport.height), pdf };
+      return { file, format: "PDF", width: Math.round(viewport.width), height: Math.round(viewport.height), pdf, pages: doc.numPages };
     } finally { await task.destroy(); }
   }
   const bitmap = await createImageBitmap(file);
-  try { return { file, format: /\.png$/i.test(file.name) ? "PNG" : "JPG", width: bitmap.width, height: bitmap.height, pdf }; }
+  try { return { file, format: /\.png$/i.test(file.name) ? "PNG" : /\.webp$/i.test(file.name) ? "WEBP" : "JPG", width: bitmap.width, height: bitmap.height, pdf }; }
   finally { bitmap.close(); }
 }
 
@@ -60,26 +59,48 @@ export function FileIntake() {
     } finally { if (id === sequence.current) setBusy(false); }
   }
   function launch(href: string) { if (result) { queue(result.file); openTool(href); } }
+  async function sample(kind: "photo" | "pdf") {
+    try {
+      let file: File;
+      if (kind === "pdf") {
+        const { PDFDocument } = await import("pdf-lib");
+        const doc = await PDFDocument.create(); doc.addPage();
+        file = new File([new Uint8Array(await doc.save())], "sample.pdf", { type: "application/pdf" });
+      } else {
+        const canvas = document.createElement("canvas"); canvas.width = 350; canvas.height = 450;
+        const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Canvas unavailable.");
+        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, 0, 350, 450);
+        ctx.fillStyle = "#475569"; ctx.font = "24px sans-serif"; ctx.fillText("Sample photo", 85, 225);
+        const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error("Image unavailable.")), "image/png"));
+        file = new File([blob], "sample.png", { type: "image/png" });
+      }
+      const data = new DataTransfer(); data.items.add(file); await inspectFiles(data.files);
+    } catch { setError("Could not create the sample file."); }
+  }
   return <section className="intake-panel" aria-labelledby="intake-title">
     <h2 id="intake-title">Smart Quick File Intake</h2>
     <div className="intake-drop" data-dragging={dragging}
       onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
       onDrop={e => { e.preventDefault(); setDragging(false); void inspectFiles(e.dataTransfer.files); }}>
-      <p>Drop a PDF, JPG or PNG</p>
+      <p>Drop a PDF, JPG, PNG or WebP</p>
       <label className="intake-select">Select file
-        <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
           onChange={e => { if (e.target.files?.length) void inspectFiles(e.target.files); e.target.value = ""; }}/></label>
       <small>Inspected on your device</small>
+      <div className="sample-actions"><button onClick={() => void sample("photo")}>Try sample photo</button><button onClick={() => void sample("pdf")}>Try sample PDF</button></div>
     </div>
     {busy && <p role="status">Inspecting file…</p>}
     {error && <p role="alert" className="error-text">{error}</p>}
     {result && <div className="file-readout">
       <dl><div><dt>Filename</dt><dd>{result.file.name}</dd></div>
-        <div><dt>{result.pdf ? "First page" : "Resolution"}</dt><dd>{result.width} × {result.height} px</dd></div>
-        <div><dt>File size</dt><dd>{formatBytes(result.file.size)}</dd></div>
+        <div><dt>MIME type</dt><dd>{result.file.type || "Unknown"}</dd></div>
+        <div><dt>{result.pdf ? "Pages" : "Resolution"}</dt><dd>{result.pdf ? result.pages : result.width + " × " + result.height + " px"}</dd></div>
+        <div><dt>File size</dt><dd>{(result.file.size / 1024).toFixed(2)} KB / {(result.file.size / 1048576).toFixed(4)} MB</dd></div>
         <div><dt>Format</dt><dd>{result.format}</dd></div></dl>
       <div className="intake-actions">{result.pdf ?
-        <button className="plain-button" onClick={() => launch("/pdf-tools?tool=compress&target=200")}>Compress PDF &lt; 200 KB</button> : <>
+        <><button className="plain-button" onClick={() => launch("/pdf-tools?tool=compress&target=200")}>Compress PDF &lt; 200 KB</button>
+        <button className="plain-button" onClick={() => launch("/pdf-tools?tool=split")}>Split / Extract Pages</button>
+        <button className="plain-button" onClick={() => launch("/pdf-tools?tool=merge")}>Merge with Another PDF</button></> : <>
         <button className="plain-button" onClick={() => launch("/photo-signature?tool=passport&target=50")}>Compress 20–50 KB (UPSC/SSC)</button>
         <button className="plain-button" onClick={() => launch("/photo-signature?tool=passport&stamp=1")}>Add Name &amp; Date Stamp</button>
         <button className="plain-button" onClick={() => launch("/photo-signature?tool=signature&target=20")}>Signature 10–20 KB</button></>}</div>

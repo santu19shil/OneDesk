@@ -8,7 +8,7 @@ import { downloadBlob } from "@/lib/download";
 import { useIntake } from "@/components/intake";
 import { SizeTarget } from "@/components/size-target";
 import { compressImage, formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
-import { notify } from "@/lib/feedback";
+import { notify, recordProcessed } from "@/lib/feedback";
 
 const modes = [
   ["passport", "Passport photo"], ["signature", "Signature resizer"],
@@ -38,9 +38,10 @@ export default function PhotoSignaturePage() {
   const [photoDate, setPhotoDate] = useState("");
   const [progress, setProgress] = useState(0);
   const [limitEnabled, setLimitEnabled] = useState(false);
+  const [contrast, setContrast] = useState(false);
   const sizeLimited = mode === "compress" || (limitEnabled && (mode === "passport" || mode === "signature"));
   useEffect(() => {
-    if (incomingFile && /\.(jpe?g|png)$/i.test(incomingFile.name)) {
+    if (incomingFile && /\.(jpe?g|png|webp)$/i.test(incomingFile.name)) {
       // Adopt the local file supplied by the portal.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setFile(incomingFile);
@@ -60,6 +61,7 @@ export default function PhotoSignaturePage() {
     if (params.has("target")) {
       setTarget(params.get("target") || "50");
       setLimitEnabled(true);
+      if (found?.[0] === "signature") { setWidth("140"); setHeight("60"); setContrast(true); }
     }
     if (params.get("stamp") === "1") setStamp(true);
   }, [workspaceParams]);
@@ -129,6 +131,14 @@ export default function PhotoSignaturePage() {
         if (ctx.measureText(line).width > w - 4) throw new Error("Candidate name is too long for this image.");
         ctx.fillText(line, w / 2, h - strip / 2);
       }
+      if (contrast && mode === "signature") {
+        const pixels = ctx.getImageData(0, 0, w, h);
+        for (let i = 0; i < pixels.data.length; i += 4) {
+          const value = .2126 * pixels.data[i] + .7152 * pixels.data[i + 1] + .0722 * pixels.data[i + 2] < 160 ? 0 : 255;
+          pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
+        }
+        ctx.putImageData(pixels, 0, 0);
+      }
       let blob: Blob | null;
       const compress = sizeLimited;
       if (compress) {
@@ -140,6 +150,7 @@ export default function PhotoSignaturePage() {
       if (!blob) throw new Error("Image export failed.");
       const extension = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
       downloadBlob(blob, mode + "." + extension);
+      recordProcessed(file.size);
       if (compress) notify("Image compressed: " + formatBytes(blob.size) + ".");
       setMessage(compress ? "Original: " + formatBytes(file.size) + " → Output: " + formatBytes(blob.size) + " (Target: " + target + " " + unit + ")" : "Image ready for download.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Image processing failed."); }
@@ -171,6 +182,7 @@ export default function PhotoSignaturePage() {
         {mode === "passport" && <div className="field-label"><label className="check-label"><input type="checkbox" checked={stamp} onChange={e => setStamp(e.target.checked)}/> Stamp candidate name and date</label>
           {stamp && <><label className="field-label">Candidate name<input value={candidate} maxLength={100} onChange={e => setCandidate(e.target.value)}/></label>
           <label className="field-label">Date of photo<input type="date" value={photoDate} onChange={e => setPhotoDate(e.target.value)}/></label></>}</div>}
+        {mode === "signature" && <label className="check-label"><input type="checkbox" checked={contrast} onChange={e => setContrast(e.target.checked)}/> High-contrast grayscale</label>}
         <label className="field-label">Output format<select value={sizeLimited && format === "png" ? "jpeg" : format} onChange={e => setFormat(e.target.value)}>
           <option value="jpeg">JPEG</option>{!sizeLimited && <option value="png">PNG</option>}<option value="webp">WebP</option>
         </select></label>

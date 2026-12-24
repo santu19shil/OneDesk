@@ -125,3 +125,18 @@ button:active:not(:disabled), .hero-actions a:active { transform: translateY(1px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+.engine-status { flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.sample-actions, .date-shortcuts, .quick-start { display: flex; flex-wrap: wrap; gap: 6px; }
+.sample-actions button { color: var(--primary); font-size: .8rem; text-decoration: underline; padding: 4px; }
+.date-shortcuts .plain-button, .quick-start button { min-height: 28px; padding: 4px 8px; font-size: .75rem; }
+.quick-start button { border: 1px solid var(--border); border-radius: 4px; color: var(--primary); }
+.assistance-panel { margin-top: 24px; padding: 20px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.assistance-panel h2 { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
+.assistance-panel p, .assistance-panel small { color: var(--text-secondary); font-size: .875rem; }
+.assistance-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 12px; }
+.assistance-fields .field-label { flex: 1 1 190px; }
+.portal-header kbd, .mono, .metrics { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .status-inner { flex-wrap: wrap; padding-block: 5px; gap: 4px; }
+  .status-inner nav { flex-wrap: wrap; gap: 10px; }
+}

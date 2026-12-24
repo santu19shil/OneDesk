@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { tools } from "./tool-catalog";
+import { useQR } from "./qr-dialog";
 
 type Pane = { href: string; revision: number };
 type Navigation = {
@@ -21,6 +22,7 @@ function toolPath(href: string) {
 export function WorkstationProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const openQR = useQR();
   const [active, setActive] = useState("/pdf-tools");
   const [panes, setPanes] = useState<Record<string, Pane>>({ "/pdf-tools": { href: "/pdf-tools", revision: 0 } });
   const [recent, setRecent] = useState<string[]>([]);
@@ -42,6 +44,7 @@ export function WorkstationProvider({ children }: { children: ReactNode }) {
       const next = [path, ...previous.filter(p => p !== path)].slice(0, 5);
       localStorage.setItem("onedesk.recent-tools", JSON.stringify(next)); setRecent(next);
     } catch { setRecent(previous => [path, ...previous.filter(p => p !== path)].slice(0, 5)); }
+    if (path === "/qr") { openQR(); return; }
     if (pathname !== "/") { router.push(href); return; }
     setActive(path);
     setPanes(previous => {
@@ -51,6 +54,6 @@ export function WorkstationProvider({ children }: { children: ReactNode }) {
       return { ...previous, [path]: { href, revision: (current?.revision ?? -1) + 1 } };
     });
     if (scroll) requestAnimationFrame(() => document.getElementById("workstation")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  }, [pathname, router]);
+  }, [pathname, router, openQR]);
   return <Context.Provider value={{ active, panes, recent, openTool }}>{children}</Context.Provider>;
 }
