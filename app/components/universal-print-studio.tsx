@@ -22,7 +22,7 @@ async function nativePrint(session: PrintSession, settings: PrintSettings, dpi: 
       await new Promise<void>(resolve => setTimeout(resolve, 0));
     }
     if (cancelled()) throw new Error("Printing cancelled.");
-    frame.srcdoc = `<!doctype html><html><head><title>OneDesk Print</title><style>
+    frame.srcdoc = `<!doctype html><html><head><title>Deskplix Print</title><style>
       @page{size:${plan.width}pt ${plan.height}pt;margin:0}html,body{margin:0;padding:0}
       img{display:block;width:${plan.width}pt;height:${plan.height}pt;break-after:page}img:last-child{break-after:auto}
       </style></head><body>${urls.map(url => `<img src="${url}" alt="Print sheet">`).join("")}</body></html>`;

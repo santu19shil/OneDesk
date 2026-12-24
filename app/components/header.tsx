@@ -64,15 +64,14 @@ export function Header() {
       onKeyDown={event => {
         if (event.key === "Escape" && menuOpen) { setMenuOpen(false); menuButton.current?.focus(); }
       }}>
-      <Link href="/" className="directory-brand" aria-label="OneDesk home"><span className="brand-mark" aria-hidden="true"><i/><i/><i/><i/></span>OneDesk</Link>
+      <Link href="/" className="directory-brand" aria-label="Deskplix home"><span className="brand-mark" aria-hidden="true"><i/><i/><i/><i/></span>Deskplix</Link>
       <button ref={menuButton} className="directory-menu-toggle" type="button" aria-expanded={menuOpen}
         aria-controls="directory-main-nav" aria-label={menuOpen ? "Close menu" : "Open menu"}
         onClick={() => setMenuOpen(open => !open)}>{menuOpen ? <X size={20}/> : <Menu size={20}/>}</button>
       <nav id="directory-main-nav" className="directory-nav" aria-label="Main navigation">
         {links.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</Link>)}
       </nav>
-      <div className="directory-controls">
-        <button className="directory-search" aria-label="Search tools (Ctrl+K)" onClick={() => { previous.current = document.activeElement as HTMLElement; setSearchOpen(true); }}><Search size={16}/><span className="search-label">Search tools</span><kbd>Ctrl+K</kbd></button>
+<div className="directory-controls">
         <QRButton/>
         <div className="size-controls" role="group" aria-label="Text size">
           {([["small", "A-"], ["normal", "A"], ["large", "A+"]] as const).map(([id, label]) =>

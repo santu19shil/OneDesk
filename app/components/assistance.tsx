@@ -6,7 +6,7 @@ export function Assistance() {
   const [service, setService] = useState("Government exam application");
   const [details, setDetails] = useState("");
   
-  const message = "Hi OneDesk, I need help with: " + service + "." + (details.trim() ? " Details: " + details.trim() : "");
+  const message = "Hi Deskplix, I need help with: " + service + "." + (details.trim() ? " Details: " + details.trim() : "");
 
   return <section className="assistance-panel" aria-labelledby="assistance-title">
     <div><h2 id="assistance-title">Need help with a form or document?</h2>

@@ -53,7 +53,7 @@ export function ServiceReceipt() {
     } catch (e) { setNotice(e instanceof Error ? e.message : "Unable to save rates."); }
   }
   function input() {
-    const text = ["OneDesk · Estimated service receipt", ...result.rows.map(r => r.label + " × " + r.qty + " — " + money(r.amount)),
+    const text = ["Deskplix · Estimated service receipt", ...result.rows.map(r => r.label + " × " + r.qty + " — " + money(r.amount)),
       "Subtotal: " + money(result.subtotal), "Extra charges: " + money(result.charges), "Discount: " + money(result.less),
       "Total: " + money(result.total), "Estimate only. Confirm actual charges with the shop."].join("\n");
     return [{ name: "service-receipt.txt", blob: new Blob([text], { type: "text/plain" }) }];

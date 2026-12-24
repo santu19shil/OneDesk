@@ -1,7 +1,7 @@
 export default function PrivacyPage() {
   return <main>
     <h1>Privacy</h1>
-    <p>How OneDesk handles files and workspace data.</p>
+    <p>How Deskplix handles files and workspace data.</p>
     <div className="information-page">
       <section><h2>Files and images</h2>
         <p>PDF and image processing runs in your browser. The tools read the files you select and create downloads on your device.</p>

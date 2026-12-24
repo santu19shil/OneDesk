@@ -79,7 +79,7 @@ export default function PrintJob() {
       const { PDFDocument, StandardFonts } = await import("pdf-lib");
       const pdf = await PDFDocument.create(), font = await pdf.embedFont(StandardFonts.Helvetica);
       const page = pdf.addPage([595.28, 841.89]);
-      const rows = ["OneDesk - Estimated print bill", paper + " | " + (color === "bw" ? "Black & white" : "Color") + " | " + (duplex ? "Double-sided" : "Single-sided"),
+      const rows = ["Deskplix - Estimated print bill", paper + " | " + (color === "bw" ? "Black & white" : "Color") + " | " + (duplex ? "Double-sided" : "Single-sided"),
         pages + " pages x " + copies + " copies", "Printed sides: " + bill.impressions, "Paper sheets: " + bill.sheets,
         "Printing: " + money(bill.printing), "Paper charge: " + money(bill.paperCharge), "Additional charges: " + money(bill.extras),
         "Discount: " + money(bill.discount), "Estimated customer charge: " + money(bill.total)];

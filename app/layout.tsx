@@ -27,7 +27,7 @@ export const metadata = {
     google: "r3Iz5bXCzNWbDR_ZMsdHdXdExci6gjm9ID1TfeQxzF4",
   },
   metadataBase: new URL("https://one-desk-ruddy.vercel.app"),
-  title: { default: "OneDesk — Document, Photo & Exam Utilities" },
+  title: { default: "Deskplix — Document, Photo & Exam Utilities" },
   description: "Free browser-based tools for PDF editing, exam photos, signatures, and cut-off age calculation. 100% local processing, no uploads.",
   robots: {
     index: true,
@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <WorkstationProvider>
                 <a className="skip-link" href="#content">Skip to content</a>
                 <script type="application/ld+json">
-                  {"@context":"https://schema.org","@type":"WebApplication","name":"OneDesk","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free browser-based PDF tools, exam photo and signature resizer, A4 passport photo sheet maker, and cut-off age calculator."}
+                  {"@context":"https://schema.org","@type":"WebApplication","name":"Deskplix","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free browser-based PDF tools, exam photo and signature resizer, A4 passport photo sheet maker, and cut-off age calculator."}
                 </script>
                 <Header />
                 <div id="content" className="site-content">
@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </section>
                     <section>
                       <h2>Info</h2>
-                      <Link href="/about">About OneDesk</Link>
+                      <Link href="/about">About Deskplix</Link>
                       <Link href="/privacy">Privacy</Link>
                       <Link href="/terms">Terms</Link>
                     </section>

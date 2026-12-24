@@ -1,6 +1,6 @@
-# OneDesk
+# Deskplix
 
-OneDesk is a browser-based document, image, and exam preparation utility portal. It allows users to edit PDF files, format exam photos and signatures, calculate age eligibility, and generate QR codes directly inside their browser without uploading files to an external server.
+Deskplix is a browser-based document, image, and exam preparation utility portal. It allows users to edit PDF files, format exam photos and signatures, calculate age eligibility, and generate QR codes directly inside their browser without uploading files to an external server.
 
 ## Key Features
 
@@ -74,5 +74,5 @@ npm run lint   # Run lint check
 
 ## Contact
 
-- GitHub: https://github.com/santu19shil/OneDesk
+- GitHub: https://github.com/santu19shil/Deskplix
 - Privacy: All processing occurs in the user's browser. No files uploaded. No data stored.

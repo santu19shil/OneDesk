@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function AboutPage() {
   return <main>
-    <h1>About OneDesk</h1>
+    <h1>About Deskplix</h1>
     <p>A browser-based workspace for everyday digital tasks.</p>
     <div className="information-page">
       <section><h2>What you can do</h2>

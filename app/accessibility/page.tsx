@@ -1,7 +1,7 @@
 export default function AccessibilityPage() {
   return <main>
     <h1>Accessibility</h1>
-    <p>Using OneDesk with keyboard and display preferences.</p>
+    <p>Using Deskplix with keyboard and display preferences.</p>
     <div className="information-page">
       <section><h2>Keyboard navigation</h2><p>Use Tab to move between controls and Enter to activate links. Press Ctrl+K or Command+K to search utilities, and use the arrow keys to select a result.</p></section>
       <section><h2>Text size</h2><p>Use A-, A or A+ in the top strip to adjust text size. Your preference is saved in this browser when storage is available.</p></section>
