@@ -35,6 +35,20 @@ export const metadata = {
   },
 };
 
+const deskplixSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Deskplix",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR",
+  },
+  "description": "Free browser-based PDF tools, exam photo and signature resizer, A4 passport photo sheet maker, and cut-off age calculator.",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -45,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <WorkstationProvider>
                 <a className="skip-link" href="#content">Skip to content</a>
                 <script type="application/ld+json">
-                  {"@context":"https://schema.org","@type":"WebApplication","name":"Deskplix","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free browser-based PDF tools, exam photo and signature resizer, A4 passport photo sheet maker, and cut-off age calculator."}
+                  {JSON.stringify(deskplixSchema)}
                 </script>
                 <Header />
                 <div id="content" className="site-content">
