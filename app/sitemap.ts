@@ -1,11 +1,11 @@
 export const dynamic = "force-static";
 
-import Link from "next/link";
+import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://vercel.app";
+const SITE_URL = "https://deskplix.vercel.app";
 
 const routes = [
-  "/",
+  "",
   "/pdf-tools",
   "/photo-signature",
   "/document-scanner",
@@ -17,19 +17,11 @@ const routes = [
   "/terms",
 ];
 
-export default function Sitemap() {
-  return (
-    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      {routes.map((route) => (
-        <url key={route}>
-          <loc>{SITE_URL}{route}</loc>
-          <lastmod>{new Date().toISOString().split("T")[0]}</lastmod>
-          <changefreq>weekly</changefreq>
-          <priority>
-            {route === "/" ? "1.0" : route.startsWith("/pdf-tools") ? "0.8" : "0.5"}
-          </priority>
-        </url>
-      ))}
-    </urlset>
-  );
+export default function Sitemap(): MetadataRoute.Sitemap {
+  return routes.map((route) => ({
+    url: `${SITE_URL}${route}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: route === "" ? 1.0 : 0.8,
+  }));
 }

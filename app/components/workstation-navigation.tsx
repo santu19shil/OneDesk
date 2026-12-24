@@ -24,7 +24,17 @@ export function WorkstationProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const openQR = useQR();
   const [active, setActive] = useState("/pdf-tools");
-  const [panes, setPanes] = useState<Record<string, Pane>>({ "/pdf-tools": { href: "/pdf-tools", revision: 0 } });
+  const [panes, setPanes] = useState<Record<string, Pane>>({
+    "/pdf-tools": { href: "/pdf-tools", revision: 0 },
+    "/photo-signature": { href: "/photo-signature", revision: 0 },
+    "/document-scanner": { href: "/document-scanner", revision: 0 },
+    "/calculators": { href: "/calculators", revision: 0 },
+    "/documents": { href: "/documents", revision: 0 },
+    "/qr": { href: "/qr", revision: 0 },
+    "/about": { href: "/about", revision: 0 },
+    "/privacy": { href: "/privacy", revision: 0 },
+    "/terms": { href: "/terms", revision: 0 },
+  });
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => {
     try {

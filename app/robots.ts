@@ -1,12 +1,15 @@
 export const dynamic = "force-static";
 
-const SITE_URL = "https://vercel.app";
+import type { MetadataRoute } from "next";
 
-export default function Robots() {
-  return (
-    <>
-      <meta name="robots" content="index, follow" />
-      <link rel="sitemap" href={`${SITE_URL}/sitemap.xml`} />
-    </>
-  );
+const SITE_URL = "https://deskplix.vercel.app";
+
+export default function Robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`,
+  };
 }

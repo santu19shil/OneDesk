@@ -20,36 +20,27 @@ import { WorkstationProvider } from "@/components/workstation-navigation";
 import { IntakeProvider } from "@/components/intake";
 import { QRProvider } from "@/components/qr-dialog";
 import { PageBreadcrumb } from "@/components/page-breadcrumb";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
-const SITE_URL = "https://vercel.app";
+const SITE_URL = "https://deskplix.vercel.app";
 
-export const metadata = {
-  verification: {
-    google: "r3Iz5bXCzNWbDR_ZMsdHdXdExci6gjm9ID1TfeQxzF4",
-  },
+export const metadata: Metadata = {
+  title: "Deskplix — Document, Photo & Exam Utilities",
+  description: "Free browser-based PDF tools, exam photo and signature resizer, A4 passport photo sheet maker, and cut-off age calculator.",
   metadataBase: new URL(SITE_URL),
-  alternates: { canonical: "/" },
-  title: { default: "Deskplix — Document, Photo & Exam Utilities" },
-  description: "Free browser-based tools for PDF editing, exam photos, signatures, and cut-off age calculation. 100% local processing, no uploads.",
+  alternates: { canonical: "./" },
   robots: {
     index: true,
     follow: true,
   },
+  verification: {
+    google: "r3Iz5bXCzNWbDR_ZMsdHdXdExci6gjm9ID1TfeQxzF4",
+  },
 };
 
-const deskplixSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Deskplix",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Any",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "INR",
-  },
-  "description": "Free browser-based PDF tools, exam photo and signature resizer, A4 passport photo sheet maker, and cut-off age calculator.",
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -61,9 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <UniversalPrintProvider>
               <WorkstationProvider>
                 <a className="skip-link" href="#content">Skip to content</a>
-                <script type="application/ld+json">
-                  {JSON.stringify(deskplixSchema)}
-                </script>
                 <Header />
                 <div id="content" className="site-content">
                   <PageBreadcrumb />
@@ -85,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </section>
                     <section>
                       <h2>Utilities</h2>
-                      <Link href="/text-files">File & Text Utilities</Link>
+                      <Link href="/documents">Document Templates</Link>
                       <Link href="/calculators">Calculators</Link>
                       <Link href="/qr">QR Code Generator</Link>
                     </section>
