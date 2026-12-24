@@ -10,6 +10,7 @@ export function DeveloperContact() {
   return <section className="developer-contact">
     <h2>OneDesk <span className="mono">v1.2</span></h2>
     <p>Developed by <strong>Santu Shil</strong></p>
+    <p>© {new Date().getFullYear()} OneDesk</p>
     <a href="mailto:santushil.cse.tcea.2027@gmail.com"><Mail size={15} aria-hidden="true"/>santushil.cse.tcea.2027@gmail.com</a>
     <a href="tel:+916033571851"><Phone size={15} aria-hidden="true"/>+91 60335 71851</a>
     <div className="developer-socials" aria-label="Social profiles">

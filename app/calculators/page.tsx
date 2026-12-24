@@ -42,7 +42,7 @@ const calculatorData: Record<CalculatorType, {
     title: "Age Calculator",
     fields: [
       { label: "Birth Year", value: 2000 },
-      { label: "Current Year", value: 2025 },
+      { label: "Current Year", value: new Date().getFullYear() },
     ],
     description: "Calculate age from birth year",
     calculate: (v) => v["current year"] - v["birth year"],
@@ -175,7 +175,7 @@ export default function CalculatorsPage() {
     "percentage-part": 0,
     "percentage-whole": 100,
     "age-birth-year": 2000,
-    "age-current-year": 2025,
+    "age-current-year": new Date().getFullYear(),
     "date-diff-start": 0,
     "date-diff-end": 0,
     "discount-original-price": 1000,

@@ -14,7 +14,6 @@ export function PrintJobCalculator() {
   const calculate = () => {
     const pageCost = ratePerPage + bindingCost;
     const totalCost = pages * pageCost;
-    const perCopyCost = pageCost;
     setTotal(totalCost);
   };
 
@@ -89,7 +88,7 @@ export function PrintJobCalculator() {
           <p className="text-sm text-muted-foreground">Total Cost: <strong className="mono">{total}</strong> ₹</p>
           <p className="text-sm text-muted-foreground">Per-Copy Cost: <strong className="mono">{ratePerPage + bindingCost}</strong> ₹</p>
         </div>
-      </Card>
-    </main>
+      </form>
+    </Card>
   );
 }

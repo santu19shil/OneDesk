@@ -6,7 +6,7 @@ export default function AboutPage() {
     <p>A browser-based workspace for everyday digital tasks.</p>
     <div className="information-page">
       <section><h2>What you can do</h2>
-        <p>Work with PDFs and images, prepare documents, calculate results, and organize tasks. Scholarship and job search pages provide reference listings with links to their sources.</p>
+        <p>Edit PDFs and photos, scan documents, prepare print sheets, calculate costs and ages, and organize tasks. For help completing applications, use the WhatsApp assistance option on the homepage.</p>
         <Link href="/#tools">Browse the tool directory</Link>
       </section>
       <section><h2>Getting help</h2>

@@ -10,7 +10,7 @@ export default function PrivacyPage() {
         <p>Productivity tasks, habits, projects, plans and notes are saved in this browser&apos;s local storage when available. They remain on this device until you remove them or clear site data.</p>
       </section>
       <section><h2>External links</h2>
-        <p>Scholarship and job listings link to external websites. Those websites have their own privacy practices.</p>
+        <p>WhatsApp assistance opens an external service with the message you choose to send. WhatsApp has its own privacy practices.</p>
       </section>
       <section><h2>Questions</h2>
         <p>Email <a href="mailto:santushil.cse.tcea.2027@gmail.com">santushil.cse.tcea.2027@gmail.com</a> with privacy questions.</p>
