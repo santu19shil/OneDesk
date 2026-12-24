@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 import { ToolSearch } from "./tool-search";
@@ -13,6 +14,7 @@ const links = [
 type TextSize = "small" | "normal" | "large";
 
 export function Header() {
+  const pathname = usePathname();
   const [size, setSize] = useState<TextSize>("normal");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,10 +69,10 @@ export function Header() {
         aria-controls="directory-main-nav" aria-label={menuOpen ? "Close menu" : "Open menu"}
         onClick={() => setMenuOpen(open => !open)}>{menuOpen ? <X size={20}/> : <Menu size={20}/>}</button>
       <nav id="directory-main-nav" className="directory-nav" aria-label="Main navigation">
-        {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
+        {links.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</Link>)}
       </nav>
       <div className="directory-controls">
-        <button className="directory-search" aria-label="Search tools (Ctrl+K)" onClick={() => { previous.current = document.activeElement as HTMLElement; setSearchOpen(true); }}><Search size={16}/><kbd>Ctrl+K</kbd></button>
+        <button className="directory-search" aria-label="Search tools (Ctrl+K)" onClick={() => { previous.current = document.activeElement as HTMLElement; setSearchOpen(true); }}><Search size={16}/><span className="search-label">Search tools</span><kbd>Ctrl+K</kbd></button>
         <QRButton/>
         <div className="size-controls" role="group" aria-label="Text size">
           {([["small", "A-"], ["normal", "A"], ["large", "A+"]] as const).map(([id, label]) =>

@@ -10,6 +10,8 @@ import "./globals/scanner.css";
 import "./globals/studio.css";
 import "./globals/directory.css";
 import "./globals/mobile.css";
+import "./globals/shell.css";
+import "./globals/shell.css";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { PageBreadcrumb } from "@/components/page-breadcrumb";
@@ -21,7 +23,7 @@ import { UniversalPrintProvider } from "@/components/universal-print";
 import { DeveloperContact } from "@/components/developer-contact";
 
 export const metadata = {
-  title: { default: "OneDesk | Digital Utility Portal", template: "%s | OneDesk" },
+  title: { default: "OneDesk", template: "%s | OneDesk" },
   description: "Browser-based document, exam and everyday utilities.",
 };
 
@@ -33,9 +35,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <footer className="portal-footer directory-footer" id="architecture"><div className="portal-width footer-columns">
       <section><h2>Tools</h2><Link href="/pdf-tools">PDF Tools</Link><Link href="/photo-signature">Photo &amp; Signature</Link><Link href="/print-studio">Print Studio</Link></section>
       <section><h2>Exam Standards</h2><p className="mono">UPSC · SSC · IBPS · State PSC</p><Link href="/#exam-presets">Exam Presets</Link><p>Check the current notice for exact requirements.</p></section>
-      <section><h2>Privacy</h2><Link href="/privacy">Privacy Policy</Link><Link href="/accessibility">Accessibility</Link></section>
-      <DeveloperContact/>
-    </div></footer>
+      <section><h2>Resources</h2><Link href="/privacy">Privacy Policy</Link><Link href="/accessibility">Accessibility</Link><Link href="/about">About OneDesk</Link><Link href="/terms">Terms of Use</Link></section>
+    </div><DeveloperContact/></footer>
     <Toasts/>
   </WorkstationProvider></UniversalPrintProvider></QRProvider></IntakeProvider></body></html>;
 }
