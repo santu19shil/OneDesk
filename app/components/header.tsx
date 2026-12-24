@@ -1,103 +1,162 @@
 "use client";
 
 import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { Menu, X, Search, Sun, Moon } from "lucide-react";
 
-export interface NavLinks {
-  href: string;
-  label: string;
+import { useEffect, useRef, useState } from "react";
+
+import { Search, X } from "lucide-react";
+
+import { ToolSearch } from "./tool-search";
+
+import { QRButton } from "./qr-dialog";
+
+function Telemetry() {
+
+  const [bytes, setBytes] = useState(0);
+
+  useEffect(() => { const add = (e: Event) => setBytes(n => n + Math.max(0, Number((e as CustomEvent).detail) || 0)); window.addEventListener("onedesk:processed", add); return () => window.removeEventListener("onedesk:processed", add); }, []);
+
+  return <span className="mono">· Processed Locally: {(bytes / 1024).toFixed(1)} KB</span>;
+
 }
 
-export const NavLinksList: NavLinks[] = [
-  { href: "/", label: "PDF Tools" },
-  { href: "/photo-signature", label: "Photo & Signature" },
-  { href: "/scholarships", label: "Scholarships" },
-  { href: "/jobs-exams", label: "Jobs & Exams" },
-  { href: "/calculators", label: "Calculators" },
-  { href: "/documents", label: "Documents" },
-  { href: "/productivity", label: "Productivity" },
-  { href: "/about", label: "About" },
-  { href: "/privacy", label: "Privacy" },
-];
+type TextSize = "small" | "normal" | "large";
 
-export const Header = () => {
-  const [open, setOpen] = React.useState(false);
+export function Header() {
 
-  return (
-    <header className="portal-header fixed top-0 left-0 right-0 z-40 bg-white border-b border-border height-16 flex items-center justify-between px-6">
-      <div className="flex items-center gap-6">
-        <Link href="/" className="flex items-center gap-2">
-          <Sun className="w-5 h-5" />
-          <span className="text-xl font-bold tracking-tight">OneDesk</span>
-        </Link>
+  const [size, setSize] = useState<TextSize>("normal");
+
+  const [ready, setReady] = useState(false);
+
+  const [online, setOnline] = useState(true);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  const previous = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+
+    // The local engine becomes available after hydration.
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setReady(true);
+
+    setOnline(navigator.onLine);
+
+    const updateOnline = () => setOnline(navigator.onLine);
+
+    window.addEventListener("online", updateOnline);
+
+    window.addEventListener("offline", updateOnline);
+
+    try {
+
+      const saved = localStorage.getItem("onedesk.text-size");
+
+      if (saved === "small" || saved === "large") {
+
+        document.documentElement.dataset.textSize = saved;
+
+        setSize(saved);
+
+      }
+
+    } catch { /* Storage is optional. */ }
+
+    function shortcut(event: KeyboardEvent) {
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+
+        event.preventDefault();
+
+        if (!document.querySelector("dialog[open]")) {
+
+          previous.current = document.activeElement as HTMLElement;
+
+          setSearchOpen(true);
+
+        }
+
+      }
+
+    }
+
+    window.addEventListener("keydown", shortcut);
+
+    return () => { window.removeEventListener("keydown", shortcut); window.removeEventListener("online", updateOnline); window.removeEventListener("offline", updateOnline); };
+
+  }, []);
+
+  useEffect(() => {
+
+    const el = dialog.current;
+
+    if (searchOpen && el && !el.open) { el.showModal(); el.querySelector("input")?.focus(); }
+
+    if (!searchOpen && el?.open) el.close();
+
+  }, [searchOpen]);
+
+  function changeSize(next: TextSize) {
+
+    setSize(next); document.documentElement.dataset.textSize = next;
+
+    try { localStorage.setItem("onedesk.text-size", next); } catch { /* Session only. */ }
+
+  }
+
+  return <header className="portal-header">
+
+    <div className="status-strip"><div className="portal-width status-inner">
+
+      <div className="engine-status" role="status"><span className={"status-dot " + (online ? "ready-dot" : "offline-dot")} aria-hidden="true"/> {!ready || online ? "Local Engine Ready (Canvas & PDF)" : "Offline Mode · Local Processing Active"} <span className="mono">· 0 Bytes Uploaded</span> <Telemetry/></div>
+
+      <nav aria-label="Quick jumps"><Link href="/#exam-presets">Exam Presets</Link><a href="https://wa.me/916033571851?text=Hello%2C%20I%20need%20help%20with%20an%20application." target="_blank" rel="noopener noreferrer">WhatsApp Assistance</a><Link href="/#architecture">Architecture &amp; Privacy</Link><Link className="mono" href="/about">v1.2</Link></nav>
+
+    </div></div>
+
+    <div className="portal-width portal-header-inner">
+
+      <Link href="/" className="portal-brand"><span>OneDesk</span><small>Digital Utility Portal</small></Link>
+
+      <div className="portal-header-controls">
+
+        <button className="search-trigger" onClick={() => { previous.current = document.activeElement as HTMLElement; setSearchOpen(true); }}>
+
+          <Search size={18} aria-hidden="true"/><span>Search tools or presets...</span><kbd>Ctrl+K</kbd>
+
+        </button>
+
+        <QRButton/>
+
+        <div className="size-controls" role="group" aria-label="Text size">
+
+          {([["small", "A-"], ["normal", "A"], ["large", "A+"]] as const).map(([id, label]) =>
+
+            <button key={id} aria-label={id + " text size"} aria-pressed={size === id} onClick={() => changeSize(id)}>{label}</button>)}
+
+        </div>
+
       </div>
 
-      <nav className="hidden md:hidden">
-        <button
-          onClick={() => setOpen(true)}
-          className="flex items-center gap-2 p-2 rounded-md border border-border hover:bg-primary/10"
-          aria-label="Open main menu"
-        >
-          <Menu className="w-5 h-5"/>
-        </button>
-      </nav>
+    </div>
 
-      <nav className="hidden md:flex items-center gap-8">
-        <ul className="flex gap-6">
-          {NavLinksList.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                className="text-font hover:text-primary transition-colors"
-                aria-label={link.label}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <dialog ref={dialog} className="portal-dialog search-modal" aria-label="Search tools" aria-modal="true"
 
-      <div className="flex items-center gap-3">
-        <button className="btn-ghost text-sm">
-          Search tools
-        </button>
-      </div>
-    </header>
+      onClose={() => { setSearchOpen(false); previous.current?.focus(); }}
 
-    <nav
-      className={cn(
-        "fixed inset-0 right-0 h-full w-80 bg-white border-l border-border shadow-lg transform translate-x-80 transition-transform ease-out",
-        open && "translate-x-0"
-      )}
-    >
-      <ul className="flex flex-col h-full p-6 gap-6">
-        {NavLinksList.map((link) => (
-          <li key={link.href}>
-            <Link
-              href={link.href}
-              className="text-font hover:text-primary transition-colors text-lg"
-              aria-label={link.label}
-            >
-              {link.label}
-            </Link>
-          </li>
-        )}
-        <li className="mt-auto">
-          <button
-            onClick={() => setOpen(false)}
-            className="btn-ghost w-full text-sm"
-          >
-            Close
-          </button>
-        </li>
-      </ul>
-    </nav>
-  );
-};
+      onClick={e => { if (e.target === dialog.current) setSearchOpen(false); }}>
 
-export const MobileHeader = () => {
-  // Mobile header can be simplified or kept as-is
-  return null;
+      <div className="modal-heading"><h2>Command palette</h2><button className="plain-button" aria-label="Close search" onClick={() => setSearchOpen(false)}><X size={18}/></button></div>
+
+      {searchOpen && <ToolSearch onNavigate={() => setSearchOpen(false)} showAll/>}
+
+      <p className="palette-hint"><kbd>↑</kbd> <kbd>↓</kbd> Select · <kbd>Enter</kbd> Open · <kbd>Esc</kbd> Close</p>
+
+    </dialog>
+
+  </header>;
+
 }
