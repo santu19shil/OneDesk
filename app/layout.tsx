@@ -22,11 +22,14 @@ import { QRProvider } from "@/components/qr-dialog";
 import { PageBreadcrumb } from "@/components/page-breadcrumb";
 import type { Metadata } from "next";
 
+const SITE_URL = "https://vercel.app";
+
 export const metadata = {
   verification: {
     google: "r3Iz5bXCzNWbDR_ZMsdHdXdExci6gjm9ID1TfeQxzF4",
   },
-  metadataBase: new URL("https://deskplix.vercel.app"),
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
   title: { default: "Deskplix — Document, Photo & Exam Utilities" },
   description: "Free browser-based tools for PDF editing, exam photos, signatures, and cut-off age calculation. 100% local processing, no uploads.",
   robots: {
@@ -77,7 +80,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <section>
                       <h2>Exam & Photo</h2>
                       <Link href="/photo-signature">Photo & Signature</Link>
-                      <Link href="/mixed-photo-sheets">Photo & Print Sheet</Link>
+                      <Link href="/calculators">Calculators</Link>
+                      <Link href="/qr">QR Code Generator</Link>
                     </section>
                     <section>
                       <h2>Utilities</h2>
