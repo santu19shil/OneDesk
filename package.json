@@ -24,6 +24,8 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "pdf-lib": "^1.17.1",

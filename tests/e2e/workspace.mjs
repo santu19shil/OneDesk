@@ -21,7 +21,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  for (const route of ["/", "/pdf-tools", "/photo-signature", "/calculators", "/documents", "/productivity", "/scholarships", "/jobs-exams", "/scholarships/rag", "/jobs-exams/rag", "/about", "/privacy"]) {
+  for (const route of ["/", "/pdf-tools", "/photo-signature", "/calculators", "/documents", "/productivity", "/scholarships", "/jobs-exams", "/scholarships/rag", "/jobs-exams/rag", "/about", "/privacy", "/terms", "/accessibility"]) {
     const response = await page.goto(base + route);
     assert.equal(response?.status(), 200, route);
     assert.equal(await page.locator("h1").count(), 1, "One heading on " + route);
@@ -29,6 +29,12 @@ try {
     assert.ok(dimensions.content <= dimensions.viewport, "Horizontal overflow on " + route + ": " + JSON.stringify(dimensions));
   }
   await page.goto(base);
+  await page.getByRole("button", { name: "large text size" }).click();
+  assert.equal(await page.locator("html").getAttribute("data-text-size"), "large");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "No overflow with large text");
+  await page.reload();
+  assert.equal(await page.locator("html").getAttribute("data-text-size"), "large");
+  await page.getByRole("button", { name: "normal text size" }).click();
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await page.getByRole("button", { name: "Close navigation menu" }).click();
   await page.keyboard.press("Control+k");
@@ -37,7 +43,9 @@ try {
   await page.keyboard.press("Enter");
   await page.waitForURL("**/photo-signature?tool=signature");
   await page.goto(base);
-  await page.getByRole("link", { name: "Age Calculator" }).click();
+  await page.keyboard.press("Control+k");
+  await dialog.getByRole("combobox", { name: "Search tools" }).fill("Age Calculator");
+  await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "Age Calculator" }).waitFor();
   await page.getByLabel("Birth Year").fill("2000");
   await page.getByLabel("Current Year").fill("2026");
@@ -46,6 +54,21 @@ try {
   const pdf = await PDFDocument.create();
   pdf.addPage();
   const bytes = Buffer.from(await pdf.save());
+  await page.goto(base);
+  await page.locator(".intake-select input").setInputFiles({ name: "intake.pdf", mimeType: "application/pdf", buffer: bytes });
+  await page.waitForURL("**/pdf-tools?tool=merge");
+  await page.locator(".file-list li").filter({ hasText: "intake.pdf" }).waitFor();
+  await page.locator("#pdf-file").setInputFiles({ name: "extra.pdf", mimeType: "application/pdf", buffer: bytes });
+  await page.locator(".file-list li").filter({ hasText: "extra.pdf" }).waitFor();
+  assert.equal(await page.locator(".file-list li").filter({ hasText: "intake.pdf" }).count(), 1);
+  await page.goto(base);
+  await page.locator(".intake-select input").setInputFiles({
+    name: "photo.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64"),
+  });
+  await page.waitForURL("**/photo-signature?tool=passport");
+  await page.getByRole("button", { name: "Download image" }).waitFor();
+  await page.waitForFunction(() => !document.querySelector("button.primary-action")?.disabled);
   await page.goto(base + "/pdf-tools?tool=merge");
   await page.locator('input[type="file"]').setInputFiles([
     { name: "first.pdf", mimeType: "application/pdf", buffer: bytes },

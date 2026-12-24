@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 import { Search, ArrowUpRight } from "lucide-react";
 import { searchTools } from "./tool-catalog";
 
-export function ToolSearch({ onNavigate }: { onNavigate?: () => void }) {
+export function ToolSearch({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
   const id = useId();
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -16,7 +16,7 @@ export function ToolSearch({ onNavigate }: { onNavigate?: () => void }) {
   return <div className="tool-search">
     <div className="search-field">
       <Search aria-hidden="true"/>
-      <input aria-label="Search tools" placeholder="Search tools, e.g. PDF or signature"
+      <input aria-label="Search tools" placeholder={compact ? "Search utilities" : "Search tools, e.g. PDF or signature"}
         role="combobox" aria-expanded={Boolean(query.trim())} aria-controls={listId}
         aria-autocomplete="list" aria-activedescendant={query.trim() && results[active] ? id + "-option-" + active : undefined}
         value={query} onChange={event => { setQuery(event.target.value); setActive(0); }}
@@ -28,7 +28,7 @@ export function ToolSearch({ onNavigate }: { onNavigate?: () => void }) {
           }
           if (event.key === "Escape" && query) { event.preventDefault(); event.stopPropagation(); setQuery(""); setActive(0); }
         }}/>
-    <kbd className="field-shortcut">Ctrl / Cmd + K</kbd>
+    {!compact && <kbd className="field-shortcut">Ctrl / Cmd + K</kbd>}
     </div>
     <div id={listId} role="listbox" aria-label="Tool results" className="search-results" hidden={!query.trim()}>
       {results.map((tool, index) => <Link key={tool.href} href={tool.href} role="option" id={id + "-option-" + index}

@@ -1,17 +1,19 @@
-/* Shared visual tokens */
 :root {
-  --bg-page: #f6f7f8;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eef1f2;
-  --border-hairline: #dce1e3;
-  --text-primary: #20292d;
-  --text-secondary: #526067;
-  --accent: #176b59;
-  --accent-hover: #105345;
-  --accent-subtle: #e4f1ed;
-  --text-on-accent: #ffffff;
-  --danger: #b42318;
-  --focus: #167d68;
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --brand-navy: #0F294A;
+  --brand-accent: #1D4ED8;
+  --border-crisp: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --accent: var(--brand-accent);
+  --accent-hover: var(--brand-navy);
+  --accent-subtle: var(--bg-subtle);
+  --border-hairline: var(--border-crisp);
+  --text-on-accent: var(--bg-surface);
+  --focus: var(--brand-accent);
+  --danger: #B42318;
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -22,16 +24,16 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  --radius-sm: .375rem;
-  --radius-md: .625rem;
-  --radius-lg: .875rem;
-  --radius-full: 999rem;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
   --border-width: 1px;
-  --content-width: 72rem;
+  --content-width: 80rem;
   --search-width: 38rem;
   --navigation-width: 15rem;
   --field-width: 15rem;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
   --text-xs: .75rem;
   --text-sm: .875rem;
   --text-base: 1rem;
@@ -42,24 +44,25 @@
   --control-height: 2.5rem;
   --icon-size: 1.25rem;
   --focus-width: 2px;
-  /* Tailwind compatibility for existing tool pages */
-  --background: 210 14% 97%;
-  --foreground: 200 18% 15%;
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
   --card: 0 0% 100%;
-  --card-foreground: 200 18% 15%;
+  --card-foreground: 222 47% 11%;
   --popover: 0 0% 100%;
-  --popover-foreground: 200 18% 15%;
-  --primary: 167 62% 26%;
+  --popover-foreground: 222 47% 11%;
+  --primary: 213 64% 18%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 190 12% 93%;
-  --secondary-foreground: 200 18% 20%;
-  --muted: 190 12% 93%;
-  --muted-foreground: 200 12% 36%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 19% 35%;
   --accent-foreground: 0 0% 100%;
   --destructive: 5 75% 40%;
   --destructive-foreground: 0 0% 100%;
-  --border: 195 12% 87%;
-  --input: 195 12% 87%;
-  --ring: 167 70% 29%;
+  --border: 214 32% 87%;
+  --input: 214 32% 87%;
+  --ring: 224 76% 48%;
   --radius: var(--radius-md);
 }
+html[data-text-size="small"] { font-size: 87.5%; }
+html[data-text-size="large"] { font-size: 112.5%; }

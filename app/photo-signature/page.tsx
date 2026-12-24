@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { downloadBlob } from "@/lib/download";
+import { useIntake } from "@/components/intake";
 
 const modes = [
   ["passport", "Passport photo"], ["signature", "Signature resizer"],
@@ -13,6 +14,7 @@ const dimensions: Record<Mode, [number, number]> = {
 };
 
 export default function PhotoSignaturePage() {
+  const { file: incomingFile, clear } = useIntake();
   const [mode, setMode] = useState<Mode>("passport");
   const [file, setFile] = useState<File | null>(null);
   const [width, setWidth] = useState("350");
@@ -21,13 +23,37 @@ export default function PhotoSignaturePage() {
   const [quality, setQuality] = useState("90");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [preset, setPreset] = useState("default");
+  useEffect(() => {
+    if (incomingFile && /\.(jpe?g|png)$/i.test(incomingFile.name)) {
+      // Adopt the local file supplied by the portal.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFile(incomingFile);
+      clear();
+    }
+  }, [incomingFile, clear]);
   useEffect(() => {
     const found = modes.find(([id]) => id === new URLSearchParams(window.location.search).get("tool"));
-    if (found) changeMode(found[0]);
+    if (found) {
+      // Restore the requested mode after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMode(found[0]);
+      setWidth(String(dimensions[found[0]][0]));
+      setHeight(String(dimensions[found[0]][1]));
+    }
   }, []);
   function changeMode(next: Mode) {
     setMode(next); setFile(null); setMessage("");
+    setPreset("default");
     setWidth(String(dimensions[next][0])); setHeight(String(dimensions[next][1]));
+  }
+  function applyPreset(next: string) {
+    setPreset(next);
+    if (next === "photo" || next === "signature") {
+      setMode(next === "photo" ? "passport" : "signature");
+      const size = dimensions[next === "photo" ? "passport" : "signature"];
+      setWidth(String(size[0])); setHeight(String(size[1]));
+    }
   }
   function chooseFile(next: File | undefined) {
     setMessage(""); setFile(null);
@@ -85,18 +111,27 @@ export default function PhotoSignaturePage() {
       </nav>
       <section className="work-panel">
         <h2>{modes.find(([id]) => id === mode)?.[1]}</h2>
+        {(mode === "passport" || mode === "signature") && <label className="field-label">Starting preset
+          <select value={preset} onChange={e => applyPreset(e.target.value)}>
+            <option value="default">Current dimensions</option>
+            <option value="photo">Photo · 350 × 450 px</option>
+            <option value="signature">Signature · 300 × 100 px</option>
+            <option value="custom">Custom dimensions</option>
+          </select>
+        </label>}
         <label className="field-label" htmlFor="image-file">Choose an image</label>
         <input key={mode} id="image-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => chooseFile(e.target.files?.[0])}/>
+        {file && <p className="selected-file">Selected file: {file.name}</p>}
         {mode !== "converter" && <div className="field-row">
-          <label className="field-label">Width (px)<input type="number" min="1" max="8192" value={width} onChange={e => setWidth(e.target.value)}/></label>
-          <label className="field-label">Height (px)<input type="number" min="1" max="8192" value={height} onChange={e => setHeight(e.target.value)}/></label>
+          <label className="field-label">Width (px)<input type="number" min="1" max="8192" value={width} onChange={e => { setWidth(e.target.value); setPreset("custom"); }}/></label>
+          <label className="field-label">Height (px)<input type="number" min="1" max="8192" value={height} onChange={e => { setHeight(e.target.value); setPreset("custom"); }}/></label>
         </div>}
         <label className="field-label">Output format<select value={format} onChange={e => setFormat(e.target.value)}>
           <option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option>
         </select></label>
         {format !== "png" && <label className="field-label">Quality (%)<input type="number" min="1" max="100" value={quality}
           onChange={e => setQuality(String(Math.min(100, Math.max(1, Number(e.target.value)))))}/></label>}
-        {mode === "passport" && <p>Check the required dimensions for your application before exporting.</p>}
+        {(mode === "passport" || mode === "signature") && <p>Starting presets are editable. Check the current application notice for required dimensions and file size.</p>}
         <button className="primary-action" disabled={!file || busy} onClick={processImage}>{busy ? "Processing..." : "Download image"}</button>
         {message && <p role="status">{message}</p>}
       </section>

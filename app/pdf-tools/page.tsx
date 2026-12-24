@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PDFDocument, degrees, rgb } from "pdf-lib";
 import { parsePages } from "@/lib/pdf-pages";
 import { downloadBlob } from "@/lib/download";
+import { useIntake } from "@/components/intake";
 
 const operations = [
   ["merge", "Merge PDF"], ["split", "Split PDF"], ["rotate", "Rotate PDF"],
@@ -15,6 +16,7 @@ type Operation = (typeof operations)[number][0];
 
 
 export default function PdfToolsPage() {
+  const { file: incomingFile, clear } = useIntake();
   const [operation, setOperation] = useState<Operation>("merge");
   const [files, setFiles] = useState<File[]>([]);
   const [pages, setPages] = useState("");
@@ -22,6 +24,14 @@ export default function PdfToolsPage() {
   const [rotation, setRotation] = useState("90");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (incomingFile && /\.pdf$/i.test(incomingFile.name)) {
+      // Adopt the local file supplied by the portal.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFiles([incomingFile]);
+      clear();
+    }
+  }, [incomingFile, clear]);
   // Apply the requested tool after hydration on statically rendered pages.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -37,7 +47,8 @@ export default function PdfToolsPage() {
     const selected = Array.from(list ?? []);
     const valid = selected.every(file => operation === "image" ? /\.(png|jpe?g)$/i.test(file.name) : /\.pdf$/i.test(file.name));
     if (!valid) { setFiles([]); setMessage(operation === "image" ? "Choose PNG or JPEG images." : "Choose PDF files."); return; }
-    setFiles(selected); setMessage("");
+    if (!selected.length) return;
+    setFiles(previous => operation === "merge" || operation === "image" ? [...previous, ...selected] : selected); setMessage("");
   }
   async function process() {
     if (!files.length || busy) return;
@@ -105,8 +116,8 @@ export default function PdfToolsPage() {
         <h2>{operations.find(([id]) => id === operation)?.[1]}</h2>
         <label className="field-label" htmlFor="pdf-file">Choose {operation === "image" ? "images" : "PDF files"}</label>
         <input key={operation} id="pdf-file" type="file" accept={operation === "image" ? "image/png,image/jpeg" : ".pdf,application/pdf"}
-          multiple={operation === "merge" || operation === "image"} onChange={e => selectFiles(e.target.files)} disabled={busy}/>
-        {files.length > 0 && <ul className="file-list">{files.map((file, i) => <li key={i}>{file.name}</li>)}</ul>}
+          multiple={operation === "merge" || operation === "image"} onChange={e => { selectFiles(e.target.files); e.target.value = ""; }} disabled={busy}/>
+        {files.length > 0 && <ul className="file-list">{files.map((file, i) => <li key={i}>{file.name} <button type="button" disabled={busy} onClick={() => setFiles(previous => previous.filter((_, index) => index !== i))} aria-label={"Remove " + file.name}>Remove</button></li>)}</ul>}
         {(operation === "extract" || operation === "delete") && <label className="field-label">Pages<input value={pages} onChange={e => setPages(e.target.value)} placeholder="1, 3-5"/></label>}
         {operation === "rotate" && <label className="field-label">Rotation<select value={rotation} onChange={e => setRotation(e.target.value)}>
           <option value="90">90 degrees clockwise</option><option value="270">90 degrees counterclockwise</option><option value="180">180 degrees</option>

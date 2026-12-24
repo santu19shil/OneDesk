@@ -1,15 +1,15 @@
 import { Files, Image, GraduationCap, BriefcaseBusiness, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays } from "lucide-react";
 
-export const groups = ["File & Image Processing", "Career & Education", "Everyday Utilities"] as const;
+export const groups = ["Document, PDF & Image Processing", "Education, Scholarships & Recruitment Portals", "Calculators & Workspace Utilities"] as const;
 
 export const tools = [
-  { href: "/pdf-tools", title: "PDF Tools", description: "Merge, split, rotate and edit PDFs.", group: groups[0], icon: Files, keywords: "merge split rotate compress" },
-  { href: "/photo-signature", title: "Photo & Signature", description: "Resize photos and prepare signatures.", group: groups[0], icon: Image, keywords: "passport photo signature resize" },
-  { href: "/documents", title: "Documents", description: "Create resumes, letters and invoices.", group: groups[0], icon: FilePenLine, keywords: "resume cv letter invoice" },
-  { href: "/scholarships", title: "Scholarship Finder", description: "Browse and filter education funding listings.", group: groups[1], icon: GraduationCap, keywords: "scholarships education funding" },
-  { href: "/jobs-exams", title: "Exam & Job Search", description: "Browse government jobs and exam listings.", group: groups[1], icon: BriefcaseBusiness, keywords: "jobs exams recruitment" },
-  { href: "/calculators", title: "Calculators", description: "Calculate percentages, age and more.", group: groups[2], icon: Calculator, keywords: "age percentage emi date qr text" },
-  { href: "/productivity", title: "Productivity", description: "Plan tasks, habits and focus time.", group: groups[2], icon: ListTodo, keywords: "tasks planner timer habits notes" },
+  { code: "UTIL-01", href: "/pdf-tools", title: "PDF Tools", description: "Merge, split, rotate and edit PDF documents.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: Files, keywords: "merge split rotate compress" },
+  { code: "UTIL-02", href: "/photo-signature", title: "Photo & Signature", description: "Resize, crop and convert application photos and signatures.", formats: ["JPG", "PNG", "WEBP"], group: groups[0], icon: Image, keywords: "passport photo signature resize" },
+  { code: "UTIL-03", href: "/documents", title: "Documents", description: "Create resumes, letters and invoices.", formats: ["TXT"], group: groups[0], icon: FilePenLine, keywords: "resume cv letter invoice" },
+  { code: "UTIL-04", href: "/scholarships", title: "Scholarship Finder", description: "Browse and filter education funding listings.", formats: ["WEB"], group: groups[1], icon: GraduationCap, keywords: "scholarships education funding" },
+  { code: "UTIL-05", href: "/jobs-exams", title: "Exam & Job Search", description: "Browse government jobs and exam listings.", formats: ["WEB"], group: groups[1], icon: BriefcaseBusiness, keywords: "jobs exams recruitment" },
+  { code: "UTIL-06", href: "/calculators", title: "Calculators", description: "Calculate age, percentages, dates and more.", formats: ["NUM"], group: groups[2], icon: Calculator, keywords: "age percentage emi date qr text" },
+  { code: "UTIL-07", href: "/productivity", title: "Productivity", description: "Plan tasks, habits and focus time.", formats: ["LOCAL"], group: groups[2], icon: ListTodo, keywords: "tasks planner timer habits notes" },
 ] as const;
 
 export const quickActions = [
