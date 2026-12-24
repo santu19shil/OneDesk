@@ -1,43 +1,44 @@
 import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid, TextCursorInput } from "lucide-react";
 
-export const groups = ["PDF & Docs", "Exam & Photo", "Print & ID", "Calculators & Everyday"] as const;
+export const groups = ["PDF & Docs", "Photo & Signature", "Document & Forms", "File & Text Utilities", "Calculators", "QR Generator"] as const;
 
 export const tools = [
-  { code: "PDF", href: "/pdf-tools", title: "PDF Tools", description: "Merge, split, rotate, compress and edit PDF pages.", formats: ["PDF"], group: groups[0], icon: Files, keywords: "watermark extract delete images page numbers" },
-  { code: "SCAN", href: "/document-scanner", title: "Smart Document Scanner", description: "Capture, crop and enhance pages for PDF or image export.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: ScanLine, keywords: "camera scan perspective crop" },
-  { code: "DOC", href: "/documents", title: "Documents", description: "Edit letters, applications, certificates and resume templates.", formats: ["PDF", "TXT"], group: groups[0], icon: FilePenLine, keywords: "resume letter certificate application" },
-  { code: "TEXT", href: "/text-files", title: "File & Text Utilities", description: "Clean text, count words, make checklists and rename files.", formats: ["TXT", "ZIP"], group: groups[0], icon: TextCursorInput, keywords: "unicode hindi rename batch" },
-  { code: "PHOTO", href: "/photo-signature", title: "Photo & Signature", description: "Crop, resize and compress application photos and signatures.", formats: ["JPG", "PNG", "WEBP"], group: groups[1], icon: Image, keywords: "passport upsc ssc signature resize" },
-  { code: "BG", href: "/background-studio", title: "Bulk Photo Background Studio", description: "Replace photo backgrounds and export edited images in batches.", formats: ["JPG", "PNG", "ZIP"], group: groups[1], icon: PaintBucket, keywords: "background batch" },
-  { code: "ID", href: "/id-card-studio", title: "ID Card Layout Studio", description: "Design front and back cards for your organization.", formats: ["PDF", "JPG", "PNG"], group: groups[2], icon: LayoutGrid, keywords: "staff badge card" },
-  { code: "SHEET", href: "/mixed-photo-sheets", title: "Mixed Customer Photo Sheet Maker", description: "Arrange photos for multiple customers on printable sheets.", formats: ["PDF", "JPG", "PNG"], group: groups[2], icon: LayoutGrid, keywords: "passport a4 print sheet" },
-  { code: "PRINT", href: "/print-studio", title: "Universal Print Studio", description: "Preview print layouts, arrange pages and export PDF sheets.", formats: ["PDF", "JPG", "TXT"], group: groups[2], icon: Printer, keywords: "booklet printer pages per sheet" },
-  { code: "BILL", href: "/print-job", title: "Print Job Calculator", description: "Estimate printing charges and prepare itemized customer bills.", formats: ["NUM", "PDF"], group: groups[2], icon: Printer, keywords: "billing receipt paper cost" },
-  { code: "NUM", href: "/calculators", title: "Calculators", description: "Calculate percentages, ages, dates, GST and loan payments.", formats: ["NUM"], group: groups[3], icon: Calculator, keywords: "age cut-off exam emi salary cgpa" },
-  { code: "QR", href: "/qr", title: "QR Code Generator", description: "Create and download QR codes for text, links and UPI.", formats: ["PNG", "SVG"], group: groups[3], icon: QrCode, keywords: "qr payment" },
-  { code: "PLAN", href: "/productivity", title: "Productivity", description: "Organize tasks, habits, projects, notes and focus sessions.", formats: ["LOCAL"], group: groups[3], icon: ListTodo, keywords: "planner timer notes" },
+  { code: "PDF_MERGE", href: "/pdf-tools", title: "PDF Tools", description: "Merge, split, rotate, compress PDF", formats: ["PDF"], group: groups[0], icon: Files, keywords: "merge split rotate compress" },
+  { code: "PDF_COMPRESS", href: "/pdf-tools?tool=compress", title: "Compress PDF", description: "Compress PDF to target KB", formats: ["PDF"], group: groups[0], icon: FilePlus, keywords: "compress target-kb" },
+  { code: "PDF_ROTATE", href: "/pdf-tools?tool=rotate", title: "Rotate PDF", description: "Rotate PDF pages left/right", formats: ["PDF"], group: groups[0], icon: Image, keywords: "rotate pages" },
+  { code: "PHOTO_SIG", href: "/photo-signature", title: "Photo & Signature", description: "Exam photo & signature resizer", formats: ["JPG", "PNG"], group: groups[1], icon: Image, keywords: "passport signature resize" },
+  { code: "SCAN_DOC", href: "/document-scanner", title: "Document Scanner", description: "Crop, enhance, export PDF/JPG", formats: ["PDF", "JPG", "PNG"], group: groups[2], icon: ScanLine, keywords: "crop enhance export" },
+  { code: "PHOTO_SHEET", href: "/mixed-photo-sheets", title: "Photo & Print Sheet", description: "Passport photo sheet & A4 layout", formats: ["PDF", "JPG", "PNG"], group: groups[2], icon: LayoutGrid, keywords: "passport a4 sheet layout" },
+  { code: "DOCUMENTS", href: "/documents", title: "Documents", description: "Letter, application & resume templates", formats: ["TXT", "PDF"], group: groups[2], icon: FilePenLine, keywords: "letter application resume" },
+  { code: "TEXT_UTILS", href: "/text-files", title: "File & Text Utilities", description: "Word/char counter, case converter, batch renamer", formats: ["TXT"], group: groups[3], icon: TextCursorInput, keywords: "counter case rename" },
+  { code: "CALC", href: "/calculators", title: "Calculators", description: "Cut-off age, percentage, date diff, GST, EMI", formats: ["NUM"], group: groups[3], icon: Calculator, keywords: "age percentage date gst emi" },
+  { code: "QR_CODE", href: "/qr", title: "QR Code Generator", description: "QR codes for text/URL/UPI (modal)", formats: ["PNG", "SVG"], group: groups[3], icon: QrCode, keywords: "qr code link upi payment" },
 ] as const;
 
 export const quickActions = [
   { title: "Merge PDF", href: "/pdf-tools?tool=merge", icon: FilePlus },
-  { title: "Split PDF", href: "/pdf-tools?tool=split", icon: Files },
-  { title: "Rotate PDF", href: "/pdf-tools?tool=rotate", icon: Files },
-  { title: "Images to PDF", href: "/pdf-tools?tool=image", icon: Image },
-  { title: "Passport Photo", href: "/photo-signature?tool=passport", icon: ScanFace },
-  { title: "Signature Resizer", href: "/photo-signature?tool=signature", icon: PenLine },
-  { title: "Cut-Off Age Calculator", href: "/calculators#exam-age", icon: CalendarDays },
+  { title: "Compress PDF", href: "/pdf-tools?tool=compress", icon: FilePlus },
+  { title: "Rotate PDF", href: "/pdf-tools?tool=rotate", icon: Image },
+  { title: "Exam Photo & Signature", href: "/photo-signature", icon: Image },
+  { title: "Document Scanner", href: "/document-scanner", icon: ScanLine },
+  { title: "A4 Photo Sheet", href: "/mixed-photo-sheets", icon: LayoutGrid },
+  { title: "Document Templates", href: "/documents", icon: FilePenLine },
+  { title: "File & Text Utilities", href: "/text-files", icon: TextCursorInput },
+  { title: "Cut-Off Age Calculator", href: "/calculators?tool=age", icon: CalendarDays },
+  { title: "QR Code Generator", href: "/qr", icon: QrCode },
 ] as const;
 
 export const presetActions = [
-  { title: "Signature 10–20 KB", href: "/photo-signature?tool=signature&target=20", icon: PenLine },
   { title: "PDF Compress < 200 KB", href: "/pdf-tools?tool=compress&target=200", icon: FilePlus },
-  { title: "Cut-Off Age Calculator", href: "/calculators#exam-age", icon: CalendarDays },
+  { title: "Signature 10–20 KB", href: "/photo-signature?tool=signature&target=20", icon: PenLine },
+  { title: "Cut-Off Age Calculator", href: "/calculators?tool=age", icon: CalendarDays },
 ] as const;
 
 export function searchTools(query: string) {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [...tools];
+  const actions = quickActions.filter(action => action.title.toLowerCase().includes(normalized));
   const matches = tools.filter(tool => [tool.title, tool.description, tool.group, tool.keywords].join(" ").toLowerCase().includes(normalized));
-  const actions = [...quickActions, ...presetActions].filter(action => action.title.toLowerCase().includes(normalized));
-  return [...new Map([...actions, ...matches].map(tool => [tool.href, tool])).values()];
+  const presets = presetActions.filter(action => action.title.toLowerCase().includes(normalized));
+  return [...actions, ...presets, ...matches];
 }

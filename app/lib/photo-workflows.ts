@@ -35,12 +35,27 @@ export function removeBackdrop(source: HTMLCanvasElement, tolerance: number): Ma
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
   const { width: w, height: h } = canvas, pixels = ctx.getImageData(0, 0, w, h).data;
   if (w < 3 || h < 3) throw new Error("Image is too small for background removal.");
-  const samples: number[][] = [];
-  for (let y = 0; y < h; y += Math.max(1, Math.floor(h / 80))) for (const x of [0, w - 1]) {
-    const i = (y * w + x) * 4; samples.push([pixels[i], pixels[i + 1], pixels[i + 2]]);
+  const samples: number[][] = [], sides: number[] = [];
+  let transparent = 0, sampled = 0;
+  function sample(x: number, y: number, side: number) {
+    const i = (y * w + x) * 4;
+    sampled++;
+    if (pixels[i + 3] < 32) { transparent++; return; }
+    samples.push([pixels[i], pixels[i + 1], pixels[i + 2]]); sides.push(side);
   }
-  for (let x = 0; x < w; x += Math.max(1, Math.floor(w / 80))) for (const y of [0, h - 1]) {
-    const i = (y * w + x) * 4; samples.push([pixels[i], pixels[i + 1], pixels[i + 2]]);
+  for (let y = 0; y < h; y += Math.max(1, Math.floor(h / 80))) {
+    sample(0, y, 0); sample(w - 1, y, 1);
+  }
+  for (let x = 0; x < w; x += Math.max(1, Math.floor(w / 80))) {
+    sample(x, 0, 2); sample(x, h - 1, 3);
+  }
+  // A transparent border already identifies the background. Avoid treating
+  // the visible subject's colors as backdrop colors in this case.
+  if (transparent > sampled / 2) {
+    const alpha = new Uint8ClampedArray(w * h);
+    for (let n = 0; n < alpha.length; n++) alpha[n] = pixels[n * 4 + 3] < 32 ? 0 : 255;
+    canvas.width = canvas.height = 0;
+    return { width: w, height: h, alpha };
   }
   const centers = Array.from({ length: 4 }, (_, i) => [...samples[Math.floor(i * samples.length / 4)]]);
   const dist = (a: number[], r: number, g: number, b: number) => (a[0] - r) ** 2 + (a[1] - g) ** 2 + (a[2] - b) ** 2;
@@ -53,11 +68,23 @@ export function removeBackdrop(source: HTMLCanvasElement, tolerance: number): Ma
     }
     sums.forEach((s, i) => { if (s[3]) centers[i] = s.slice(0, 3).map(v => v / s[3]); });
   }
+  // A subject can touch an edge. Retain the dominant border color and
+  // additional colors only when they occur across at least three sides.
+  const support = centers.map(() => [0, 0, 0, 0]);
+  samples.forEach(([r, g, b], index) => {
+    let best = 0;
+    for (let k = 1; k < centers.length; k++) if (dist(centers[k], r, g, b) < dist(centers[best], r, g, b)) best = k;
+    support[best][sides[index]]++;
+  });
+  const totals = support.map(s => s.reduce((sum, n) => sum + n, 0));
+  const primary = totals.indexOf(Math.max(...totals));
+  const background = centers.filter((_, i) => i === primary ||
+    (totals[i] >= samples.length * .1 && support[i].filter(n => n >= 3).length >= 3));
   const limit = Math.max(5, Math.min(120, tolerance)) ** 2;
   const eligible = new Uint8Array(w * h), visited = new Uint8Array(w * h), queue = new Int32Array(w * h);
   for (let n = 0; n < eligible.length; n++) {
     const i = n * 4;
-    if (centers.some(c => dist(c, pixels[i], pixels[i + 1], pixels[i + 2]) <= limit)) eligible[n] = 1;
+    if (pixels[i + 3] < 32 || background.some(c => dist(c, pixels[i], pixels[i + 1], pixels[i + 2]) <= limit)) eligible[n] = 1;
   }
   let head = 0, tail = 0;
   const add = (n: number) => { if (eligible[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } };
@@ -70,6 +97,7 @@ export function removeBackdrop(source: HTMLCanvasElement, tolerance: number): Ma
   }
   const alpha = new Uint8ClampedArray(w * h);
   for (let n = 0; n < alpha.length; n++) alpha[n] = visited[n] ? 0 : 255;
+  canvas.width = canvas.height = 0;
   return { width: w, height: h, alpha };
 }
 export function compositePhoto(source: HTMLCanvasElement, mask: Mask | undefined, color: string, brightness = 0, contrast = 0, bw = false) {

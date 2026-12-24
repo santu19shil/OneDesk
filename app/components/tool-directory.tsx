@@ -1,49 +1,76 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { tools, groups, presetActions, quickActions } from "./tool-catalog";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/u/ui/button";
+import { Card } from "@/components/u/ui/card";
+import { Input } from "@/components/u/ui/input";
+import { useState } from "react";
+import { tools } from "./tool-catalog";
 import { useWorkstation } from "./workstation-navigation";
 import { FileIntake } from "./intake";
 
-const categories = ["All Tools", ...groups];
+const categories = ["All Tools", "PDF & Docs", "Photo & Signature", "Document & Forms", "File & Text Utilities", "Calculators", "QR Generator"] as const;
+const entries = [
+  { href: "/pdf-tools", category: 0, format: "PDF", description: "Merge, split, rotate, compress PDF" },
+  { href: "/photo-signature", category: 1, format: "JPG/PNG", description: "Exam photo & signature resizer" },
+  { href: "/document-scanner", category: 2, format: "PDF/JPG", description: "Crop, enhance, export PDF/JPG" },
+  { href: "/mixed-photo-sheets", category: 2, format: "PDF/JPG", description: "Passport photo sheet & A4 layout" },
+  { href: "/documents", category: 2, format: "TXT/PDF", description: "Letter, application & resume templates" },
+  { href: "/text-files", category: 3, format: "TXT", description: "Word/char counter, case converter, batch renamer" },
+  { href: "/calculators", category: 3, format: "NUM", description: "Cut-off age, percentage, date diff, GST, EMI" },
+  { href: "/qr", category: 3, format: "PNG/SVG", description: "QR codes for links/text/UPI" },
+];
 
 export function ToolDirectory() {
   const [category, setCategory] = useState(0);
   const { openTool, recent } = useWorkstation();
-  const visible = tools.filter(tool => !category || tool.group === groups[category - 1]);
   function visit(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     openTool(href);
   }
-  return <>
-    <section className="directory-hero">
-      <h1>Document, Photo &amp; Exam Utilities</h1>
-      <p>Edit PDFs, prepare photos, scan documents and calculate exam cut-off ages.</p>
-    </section>
-    <div className="category-tabs" role="group" aria-label="Filter tools">
-      {categories.map((name, index) => <button key={name} aria-pressed={category === index} onClick={() => setCategory(index)}>{name}</button>)}
-    </div>
-    <FileIntake compact/>
-    <section className="directory-section" id="tools" aria-labelledby="all-tools-title">
-      <div className="directory-heading"><h2 id="all-tools-title">{categories[category]}</h2><span className="mono">{visible.length} tools</span></div>
-      <div className="directory-grid">
-        {visible.map(tool => <Link key={tool.href} href={tool.href} className="directory-card"
-          data-category={groups.indexOf(tool.group) + 1} onClick={event => visit(event, tool.href)}>
-          <span className="card-top"><span className="card-icon"><tool.icon size={20} aria-hidden="true"/></span><span className="card-format mono">{tool.formats.join("/")}</span></span>
-          <h3>{tool.title}</h3><p>{tool.description}</p><ArrowUpRight className="card-arrow" size={15} aria-hidden="true"/>
-        </Link>)}
+  return (
+    <main className="portal-width">
+      <section className="directory-hero">
+        <h1>OneDesk</h1>
+        <p>Every tool you need for PDFs, photos, and exam forms—100% local.</p>
+      </section>
+      <div className="category-tabs" role="group" aria-label="Filter tools">
+        {categories.map((name, index) => <button key={name} aria-pressed={category === index} onClick={() => setCategory(index)}>{name}</button>)}
       </div>
-    </section>
-    <section className="directory-presets" id="exam-presets">
-      <h2>Quick Actions</h2>
-      <div className="directory-chips">{presetActions.map(p => <Link key={p.href} href={p.href} onClick={event => visit(event, p.href)}>{p.title}</Link>)}</div>
-      <h3>Recently Used</h3>
-      <div className="directory-chips">{recent.length
-        ? recent.map(href => <Link key={href} href={href} onClick={event => visit(event, href)}>{tools.find(t => t.href === href)?.title}</Link>)
-        : [quickActions[0], quickActions[4], quickActions[6]].map(p => <Link key={p.href} href={p.href} onClick={event => visit(event, p.href)}>{p.title}</Link>)}</div>
-    </section>
-  </>;
+      <FileIntake compact />
+      <section className="directory-section" aria-labelledby="all-tools-title">
+        <div className="directory-heading">
+          <h2 id="all-tools-title">{category ? categories[category] : "All Tools"}</h2>
+          <span className="mono">{entries.filter(e => !category || e.category === category).length} tools</span>
+        </div>
+        <div className="directory-grid">
+          {entries.filter(e => !category || e.category === category).map(entry => {
+            const tool = tools.find(t => t.href === entry.href);
+            const Icon = tool?.icon ?? FilePlus;
+            return (
+              <Link
+                key={entry.href}
+                href={entry.href}
+                className="directory-card"
+                data-category={entry.category}
+                onClick={event => visit(event, entry.href)}
+              >
+                <span className="card-top">
+                  <span className="card-icon">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <span className="card-format mono">{entry.format}</span>
+                </span>
+                <h3>{tool?.title ?? "PDF Tools"}</h3>
+                <p>{entry.description}</p>
+                <ArrowUpRight className="card-arrow" size={15} aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+  );
 }

@@ -94,7 +94,10 @@ export default function BackgroundStudio() {
   const generation = useRef(0);
   useEffect(() => () => { generation.current++; }, []);
   const disabled = queue.busy || working;
-  function setMask(id: number, mask: Mask) { setMasks(m => ({ ...m, [id]: mask })); setStatus(s => ({ ...s, [id]: "Ready" })); }
+  function setMask(id: number, mask: Mask) {
+    setMasks(m => ({ ...m, [id]: mask }));
+    setStatus(s => ({ ...s, [id]: mask.alpha.some(a => a > 0) ? "Ready" : "Review mask — restore subject with brush" }));
+  }
   async function process(all: boolean) {
     const targets = all ? photos : current ? [current] : [];
     setWorking(true); queue.setMessage(""); const token = generation.current;
