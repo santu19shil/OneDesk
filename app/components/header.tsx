@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { ToolSearch } from "./tool-search";
 import { QRButton } from "./qr-dialog";
 
@@ -15,6 +15,8 @@ type TextSize = "small" | "normal" | "large";
 export function Header() {
   const [size, setSize] = useState<TextSize>("normal");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const previous = useRef<HTMLElement | null>(null);
 
@@ -56,10 +58,16 @@ export function Header() {
   }
 
   return <header className="portal-header directory-header">
-    <div className="portal-width directory-header-inner">
+    <div className="portal-width directory-header-inner" data-menu-open={menuOpen}
+      onKeyDown={event => {
+        if (event.key === "Escape" && menuOpen) { setMenuOpen(false); menuButton.current?.focus(); }
+      }}>
       <Link href="/" className="directory-brand" aria-label="OneDesk home"><span className="brand-mark" aria-hidden="true"><i/><i/><i/><i/></span>OneDesk</Link>
-      <nav className="directory-nav" aria-label="Main navigation">
-        {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+      <button ref={menuButton} className="directory-menu-toggle" type="button" aria-expanded={menuOpen}
+        aria-controls="directory-main-nav" aria-label={menuOpen ? "Close menu" : "Open menu"}
+        onClick={() => setMenuOpen(open => !open)}>{menuOpen ? <X size={20}/> : <Menu size={20}/>}</button>
+      <nav id="directory-main-nav" className="directory-nav" aria-label="Main navigation">
+        {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
       </nav>
       <div className="directory-controls">
         <button className="directory-search" aria-label="Search tools (Ctrl+K)" onClick={() => { previous.current = document.activeElement as HTMLElement; setSearchOpen(true); }}><Search size={16}/><kbd>Ctrl+K</kbd></button>

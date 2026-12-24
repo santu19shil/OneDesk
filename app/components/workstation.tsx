@@ -90,7 +90,7 @@ export function Workstation() {
         </nav>
         <section className="recent-tools"><h3>Recently Used</h3>
           {recent.length ? recent.map(path => <button key={path} onClick={() => openTool(path, false)}>{tools.find(t => t.href === path)?.title}<ArrowRight size={14} aria-hidden="true"/></button>) :
-            <div className="quick-start">{[presetActions[0], presetActions[3], {title: "Merge PDF", href: "/pdf-tools?tool=merge"}].map(item => <button key={item.href} onClick={() => openTool(item.href, false)}>{item.title}</button>)}</div>}
+            <div className="quick-start">{[...presetActions, {title: "Merge PDF", href: "/pdf-tools?tool=merge"}].map(item => <button key={item.href} onClick={() => openTool(item.href, false)}>{item.title}</button>)}</div>}
         </section>
       </aside>
       <div className="live-workspace">

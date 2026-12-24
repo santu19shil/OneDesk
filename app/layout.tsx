@@ -9,6 +9,7 @@ import "./globals/portal.css";
 import "./globals/scanner.css";
 import "./globals/studio.css";
 import "./globals/directory.css";
+import "./globals/mobile.css";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { PageBreadcrumb } from "@/components/page-breadcrumb";

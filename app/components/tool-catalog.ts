@@ -29,6 +29,7 @@ export const quickActions = [
 ] as const;
 
 export const presetActions = [
+  { title: "Signature 10–20 KB", href: "/photo-signature?tool=signature&target=20", icon: PenLine },
   { title: "PDF Compress < 200 KB", href: "/pdf-tools?tool=compress&target=200", icon: FilePlus },
   { title: "Cut-Off Age Calculator", href: "/calculators#exam-age", icon: CalendarDays },
 ] as const;
