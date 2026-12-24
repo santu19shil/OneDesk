@@ -15,6 +15,7 @@ import "./globals/print.css";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Toasts } from "@/components/toasts";
+import { DeveloperContact } from "@/components/developer-contact";
 import { UniversalPrintProvider } from "@/components/universal-print";
 import { WorkstationProvider } from "@/components/workstation-navigation";
 import { IntakeProvider } from "@/components/intake";
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       <Link href="/terms">Terms</Link>
                     </section>
                   </div>
+                  <DeveloperContact />
                 </footer>
                 <Toasts />
               </WorkstationProvider>
