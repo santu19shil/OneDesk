@@ -9,6 +9,7 @@ import { useIntake } from "@/components/intake";
 import { SizeTarget } from "@/components/size-target";
 import { compressImage, formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
 import { notify, recordProcessed } from "@/lib/feedback";
+import { useUniversalPrint } from "@/components/universal-print";
 
 const modes = [
   ["passport", "Passport photo"], ["signature", "Signature resizer"],
@@ -20,6 +21,7 @@ const dimensions: Record<Mode, [number, number]> = {
 };
 
 export default function PhotoSignaturePage() {
+  const openPrint = useUniversalPrint();
   const workspaceParams = useWorkspaceParams();
   const { file: incomingFile, clear } = useIntake();
   const [mode, setMode] = useState<Mode>("passport");
@@ -39,6 +41,7 @@ export default function PhotoSignaturePage() {
   const [progress, setProgress] = useState(0);
   const [limitEnabled, setLimitEnabled] = useState(false);
   const [contrast, setContrast] = useState(false);
+  const [printWidth, setPrintWidth] = useState("35");
   const sizeLimited = mode === "compress" || (limitEnabled && (mode === "passport" || mode === "signature"));
   useEffect(() => {
     if (incomingFile && /\.(jpe?g|png|webp)$/i.test(incomingFile.name)) {
@@ -86,7 +89,7 @@ export default function PhotoSignaturePage() {
     }
     setFile(next);
   }
-  async function processImage() {
+  async function processImage(print = false) {
     if (!file || busy) return;
     setBusy(true); setMessage("");
     const url = URL.createObjectURL(file);
@@ -149,7 +152,11 @@ export default function PhotoSignaturePage() {
       } else blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/" + format, Number(quality) / 100));
       if (!blob) throw new Error("Image export failed.");
       const extension = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
-      downloadBlob(blob, mode + "." + extension);
+      if (print) {
+        const mm = Number(printWidth);
+        if (!Number.isFinite(mm) || mm < 5 || mm > 1000) throw new Error("Enter a print width from 5 to 1,000 mm.");
+        openPrint([{ name: mode + "." + extension, blob, widthMm: mm }], { scale: "Actual size" });
+      } else downloadBlob(blob, mode + "." + extension);
       recordProcessed(file.size);
       if (compress) notify("Image compressed: " + formatBytes(blob.size) + ".");
       setMessage(compress ? "Original: " + formatBytes(file.size) + " → Output: " + formatBytes(blob.size) + " (Target: " + target + " " + unit + ")" : "Image ready for download.");
@@ -191,7 +198,9 @@ export default function PhotoSignaturePage() {
         {mode !== "compress" && format !== "png" && <label className="field-label">Quality (%)<input type="number" min="1" max="100" value={quality}
           onChange={e => setQuality(String(Math.min(100, Math.max(1, Number(e.target.value)))))}/></label>}
         {(mode === "passport" || mode === "signature") && <p>Starting presets are editable. Check the current application notice for required dimensions and file size.</p>}
-        <button className="primary-action" disabled={!file || busy} onClick={processImage}>{busy ? "Processing..." : "Download image"}</button>
+        <button className="primary-action" disabled={!file || busy} onClick={() => processImage()}>{busy ? "Processing..." : "Download image"}</button>
+        <label className="field-label">Print width (mm, height follows image aspect ratio)<input type="number" min="5" max="1000" value={printWidth} onChange={e => setPrintWidth(e.target.value)}/></label>
+        <button className="plain-button" disabled={!file || busy} onClick={() => processImage(true)}>Print prepared image</button>
         {busy && (mode === "compress" || limitEnabled) && <progress value={progress} max="100" aria-label="Compression progress"/>}
         {message && <p role="status" className="metrics">{message}</p>}
       </section>

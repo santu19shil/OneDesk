@@ -12,6 +12,7 @@ import { SizeTarget } from "@/components/size-target";
 import { compressPdf } from "@/lib/compress-pdf";
 import { formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
 import { notify, recordProcessed } from "@/lib/feedback";
+import { PrintStudioButton } from "@/components/universal-print";
 
 const operations = [
   ["merge", "Merge PDF"], ["split", "Split PDF"], ["rotate", "Rotate PDF"],
@@ -157,6 +158,7 @@ export default function PdfToolsPage() {
         <button className="primary-action" disabled={busy || !files.length || (operation === "merge" && files.length < 2)} onClick={process}>
           {busy ? "Processing..." : "Process PDF"}
         </button>
+        {files.length > 0 && <PrintStudioButton getInputs={() => files.map(file => ({ name: file.name, blob: file }))}>Print selected files</PrintStudioButton>}
         {busy && operation === "compress" && <progress value={progress} max="100" aria-label="Compression progress"/>}
         {message && <p role="status" className={operation === "compress" ? "metrics" : undefined}>{message}</p>}
       </section>

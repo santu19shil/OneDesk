@@ -1,8 +1,13 @@
-import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode } from "lucide-react";
+import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid } from "lucide-react";
 
 export const groups = ["Document, PDF & Image Processing", "Education, Scholarships & Recruitment Portals", "Calculators & Workspace Utilities"] as const;
 
 export const tools = [
+  { code: "UTIL-12", href: "/print-studio", title: "Universal Print Studio", description: "Preview, arrange, print and save local documents as PDF.", formats: ["PDF", "JPG", "TXT"], group: groups[0], icon: Printer, keywords: "print printer booklet pages per sheet pdf save layout" },
+  { code: "UTIL-09", href: "/print-job", title: "Print Job Calculator", description: "Estimate printing costs, charges and profit.", formats: ["NUM", "PDF"], group: groups[2], icon: Printer, keywords: "print bill pricing paper duplex cost profit" },
+  { code: "UTIL-10", href: "/background-studio", title: "Bulk Photo Background Studio", description: "Replace photo backgrounds locally and export batches.", formats: ["JPG", "PNG", "ZIP"], group: groups[0], icon: PaintBucket, keywords: "background remove photo passport batch zip" },
+  { code: "UTIL-11", href: "/mixed-photo-sheets", title: "Mixed Customer Photo Sheet Maker", description: "Pack customer photos onto print-ready sheets.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: LayoutGrid, keywords: "passport photo print sheet layout 4x6 a4 customer" },
+  { code: "UTIL-04", href: "/document-scanner", title: "Smart Document Scanner", description: "Capture, crop, enhance and export document scans locally.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: ScanLine, keywords: "scan camera document perspective crop" },
   { code: "UTIL-01", href: "/pdf-tools", title: "PDF Tools", description: "Merge, split, rotate and edit PDF documents.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: Files, keywords: "merge split rotate compress" },
   { code: "UTIL-02", href: "/photo-signature", title: "Photo & Signature", description: "Resize, crop and convert application photos and signatures.", formats: ["JPG", "PNG", "WEBP"], group: groups[0], icon: Image, keywords: "passport photo signature resize" },
   { code: "UTIL-03", href: "/documents", title: "Documents", description: "Create resumes, letters and invoices.", formats: ["TXT"], group: groups[0], icon: FilePenLine, keywords: "resume cv letter invoice" },

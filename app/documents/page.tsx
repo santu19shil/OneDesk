@@ -7,6 +7,8 @@ import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
 import { useState , useCallback} from "react";
+import { PrintStudioButton } from "@/components/universal-print";
+import { downloadBlob } from "@/lib/download";
 
 // Template Types
 type TemplateType =
@@ -19,13 +21,39 @@ type TemplateType =
   | "college-application"
   | "formal-email"
   | "invoice"
-  | "quotation";
+  | "quotation" | "certificate" | "undertaking" | "official-letter";
 
 const templateData: Record<TemplateType, {
   title: string;
   fields: { label: string; placeholder: string }[];
   description: string;
 }> = {
+  certificate: {
+    title: "Certificate",
+    fields: [
+      { label: "Recipient", placeholder: "Full name" }, { label: "Achievement", placeholder: "Course or achievement" },
+      { label: "Organization", placeholder: "Issuing organization" }, { label: "Date", placeholder: "Date of issue" },
+      { label: "Signatory", placeholder: "Name and designation" },
+    ],
+    description: "An editable certificate of completion or achievement.",
+  },
+  undertaking: {
+    title: "Undertaking",
+    fields: [
+      { label: "Name", placeholder: "Full name" }, { label: "Recipient", placeholder: "Recipient or institution" },
+      { label: "Statement", placeholder: "Describe the undertaking" }, { label: "Date", placeholder: "Date" },
+    ],
+    description: "A customizable undertaking draft.",
+  },
+  "official-letter": {
+    title: "Official Letter",
+    fields: [
+      { label: "Recipient", placeholder: "Name and designation" }, { label: "Organization", placeholder: "Organization" },
+      { label: "Subject", placeholder: "Letter subject" }, { label: "Body", placeholder: "Letter content" },
+      { label: "Sender", placeholder: "Your name and designation" }, { label: "Date", placeholder: "Date" },
+    ],
+    description: "A formal letter with editable recipient, subject and body.",
+  },
   resume: {
     title: "Resume/CV Template",
     fields: [
@@ -157,24 +185,27 @@ export default function DocumentsPage() {
     )
   );
   const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const v = (name: string) => inputs[name]?.trim() || "";
+  const generated = (() => {
+    if (activeTemplate === "certificate") return [v("Organization"), "Certificate of Achievement", "This certifies that " + (v("Recipient") || "[Recipient]") + " has completed " + (v("Achievement") || "[Achievement]") + ".", "Date: " + v("Date"), "Authorized signatory: " + v("Signatory")].join("\n\n");
+    if (activeTemplate === "undertaking") return ["Undertaking", "To: " + v("Recipient"), "I, " + (v("Name") || "[Name]") + ", undertake that " + (v("Statement") || "[Statement]") + ".", "Date: " + v("Date"), "Signature: " + v("Name")].join("\n\n");
+    if (activeTemplate === "official-letter") return ["To\n" + v("Recipient") + "\n" + v("Organization"), "Date: " + v("Date"), "Subject: " + v("Subject"), "Dear Sir/Madam,\n\n" + v("Body"), "Yours faithfully,\n" + v("Sender")].join("\n\n");
+    if (activeTemplate === "leave-application") return ["Leave Application", "Dear Sir/Madam,", "I request " + (v("Leave Type") || "leave") + " from " + v("Start Date") + " to " + v("End Date") + " for the following reason: " + v("Reason") + ".", "Contact during leave: " + v("Contact During Leave"), "Yours faithfully,\n" + v("Employee Name")].join("\n\n");
+    return [templateData[activeTemplate].title, ...templateData[activeTemplate].fields.map(f => f.label + ": " + v(f.label))].join("\n\n");
+  })();
+  const content = draft ?? generated;
+  const printInput = () => [{ name: activeTemplate + ".txt", blob: new Blob([content], { type: "text/plain" }) }];
 
   const handleFieldChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setInputs({ ...inputs, [name]: value });
+    setDraft(null);
   }, [inputs]);
 
   const generateAndDownload = useCallback(() => {
     try {
-      const fields = templateData[activeTemplate].fields.map((field) => ({
-        label: field.label,
-        value: inputs[field.label] || "",
-      }));
-
-      // Create a simple text representation
-      const content = fields
-        .map((field) => `${field.label}: ${field.value}`)
-        .join("\n");
-
       // Create blob and download
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -188,7 +219,17 @@ export default function DocumentsPage() {
     } catch {
       setError("Failed to generate document");
     }
-  }, [activeTemplate, inputs]);
+  }, [activeTemplate, content]);
+  async function downloadPdf() {
+    setExporting(true); setError(null);
+    try {
+      const { loadPrintSession, defaultPrintSettings, printPdf } = await import("@/lib/universal-print");
+      const session = await loadPrintSession(printInput());
+      try { downloadBlob(await printPdf(session.pages, { ...defaultPrintSettings, scale: "Actual size", margins: "None" }), activeTemplate + ".pdf"); }
+      finally { session.dispose(); }
+    } catch (e) { setError(e instanceof Error ? e.message : "PDF export failed."); }
+    finally { setExporting(false); }
+  }
 
   return (
     <ToolFrame className="py-8">
@@ -207,7 +248,7 @@ export default function DocumentsPage() {
               key={key}
               variant={activeTemplate === key ? "default" : "outline"}
               size="sm"
-              onClick={() => setActiveTemplate(key as TemplateType)}
+              onClick={() => { setActiveTemplate(key as TemplateType); setDraft(null); }}
               className="flex-1 rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors"
             >
               {templateData[key as TemplateType].title}
@@ -249,6 +290,15 @@ export default function DocumentsPage() {
             </div>
           </form>
         </Card>
+        <section className="studio-section"><h3>Editable document</h3>
+          <label className="field-label">Draft<textarea rows={12} value={content} onChange={e => setDraft(e.target.value)}/></label>
+          <div className="studio-actions">
+            <button className="plain-button" onClick={() => setDraft(null)}>Refresh from fields</button>
+            <button className="primary-action" disabled={exporting || !content.trim()} onClick={downloadPdf}>{exporting ? "Exporting…" : "Download PDF"}</button>
+            <PrintStudioButton getInputs={printInput} settings={{ scale: "Actual size", margins: "None" }}>Print document</PrintStudioButton>
+          </div>
+          {error && <p role="alert">{error}</p>}
+        </section>
 
         {/* Template Categories */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">

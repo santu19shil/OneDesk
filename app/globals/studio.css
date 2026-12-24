@@ -1,0 +1,44 @@
+.studio-tool { min-width: 0; }
+.studio-tool > p { color: var(--text-secondary); font-size: .875rem; margin-block: 8px 14px; }
+.studio-section { display: grid; gap: 12px; padding: 16px; margin-block: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-surface); min-width: 0; }
+.studio-section h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+.studio-section h4 { font-weight: 600; }
+.studio-section p, .studio-mask-editor p { color: var(--text-secondary); font-size: .875rem; overflow-wrap: anywhere; }
+.studio-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; align-items: end; }
+.studio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.studio-rate, .studio-customer, .studio-crop-controls { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
+.studio-bill { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.studio-bill th, .studio-bill td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.studio-bill td { text-align: right; }
+.studio-drop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius); background: var(--bg-page); color: var(--text-secondary); font-size: .875rem; }
+.studio-drop[data-dragging="true"] { border-color: var(--primary); background: var(--bg-table-head); }
+.studio-file { position: relative; cursor: pointer; }
+.studio-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.studio-file:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.studio-photo-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; }
+.studio-photo-item { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.studio-select-photo { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-page); min-width: 0; }
+.studio-select-photo[aria-pressed="true"] { border-color: var(--primary); outline: 1px solid var(--primary); color: var(--primary); }
+.studio-select-photo span { max-width: 100%; overflow-wrap: anywhere; font-size: .8rem; }
+.studio-photo-preview { display: block; max-width: 100%; height: auto; }
+.studio-mask-editor { display: grid; gap: 8px; }
+.studio-mask-editor canvas, .studio-output-preview { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); }
+.studio-mask-editor canvas { touch-action: none; cursor: crosshair; max-height: 65vh; object-fit: contain; }
+.studio-brush-surface { position: relative; width: fit-content; max-width: 100%; }
+.studio-brush-cursor { display: none; position: absolute; width: 12px; height: 12px; border: 2px solid white; outline: 1px solid var(--primary); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.studio-brush-surface:focus-within .studio-brush-cursor { display: block; }
+.studio-crop-controls { max-width: 480px; }
+.studio-sheet { position: relative; width: min(100%, 720px); border: 1px solid var(--border); overflow: hidden; }
+.studio-placement { position: absolute; padding: 0; overflow: hidden; touch-action: none; cursor: move; }
+.studio-placement .studio-photo-preview { width: 100%; height: 100%; }
+.studio-placement.cut-line { outline: 1px solid #666; outline-offset: -1px; }
+.studio-placement:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; z-index: 1; }
+.studio-print-frame { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; }
+.print-dialog { width: min(900px, calc(100% - 24px)); }
+.print-studio fieldset { min-width: 0; border: 0; padding: 0; }
+.print-preview-canvas { display: block; max-width: 100%; max-height: 65vh; width: auto; height: auto; border: 1px solid var(--border); background: white; }
+@media (max-width: 650px) {
+  .studio-section { padding: 12px; }
+  .studio-fields { grid-template-columns: minmax(0, 1fr); }
+  .studio-actions > button { max-width: 100%; white-space: normal; }
+}

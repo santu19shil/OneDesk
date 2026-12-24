@@ -1,0 +1,37 @@
+.scanner-tool { min-width: 0; }
+.scanner-privacy { color: var(--text-secondary); font-size: .875rem; margin-block: 6px 12px; }
+.scanner-steps, .scanner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.scanner-steps { margin-block: 12px; }
+.scanner-steps button { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: .875rem; color: var(--text-secondary); background: var(--bg-surface); }
+.scanner-steps button[aria-current="step"] { color: white; background: var(--primary); border-color: var(--primary); }
+.scanner-panel { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-surface); min-width: 0; }
+.scanner-panel h2 { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); }
+.scanner-panel h3 { font-weight: 600; }
+.scanner-panel p, .scanner-name { font-size: .875rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.scanner-empty, .scanner-message { padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-page); }
+.scanner-file { position: relative; cursor: pointer; }
+.scanner-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.scanner-file:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.scanner-camera video { display: block; width: min(100%, 640px); max-height: 50vh; object-fit: contain; background: var(--bg-page); margin-bottom: 8px; }
+.scanner-crop { position: relative; width: 100%; max-width: 640px; margin-inline: auto; }
+.scanner-crop canvas { display: block; width: 100%; height: auto; }
+.scanner-crop-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.scanner-crop-outline polygon { fill: rgb(var(--primary-rgb) / .1); stroke: var(--primary); stroke-width: .7; }
+.scanner-corner { position: absolute; width: 22px; height: 22px; padding: 0; transform: translate(-50%, -50%); border: 2px solid white; background: var(--primary); border-radius: 50%; touch-action: none; cursor: crosshair; }
+.scanner-corner:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.scanner-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; }
+.scanner-settings input[type="range"], .scanner-settings input[type="checkbox"] { accent-color: var(--primary); }
+.scanner-settings .field-label input[type="range"] { padding: 0; border: 0; }
+.scanner-preview { display: block; width: 100%; max-width: 640px; height: auto; max-height: 65vh; object-fit: contain; background: var(--bg-page); }
+.scanner-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.scanner-page { display: grid; align-content: start; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
+.scanner-page .scanner-preview { max-height: 260px; }
+.scanner-page .plain-button { padding: 5px 8px; }
+.scanner-inspect { display: grid; gap: 8px; max-width: 640px; width: 100%; }
+.scanner-navigation { border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 650px) {
+  .scanner-panel { padding: 12px; }
+  .scanner-settings { grid-template-columns: minmax(0, 1fr); }
+  .scanner-steps button { flex: 1 1 135px; text-align: left; }
+  .scanner-corner { width: 26px; height: 26px; }
+}
