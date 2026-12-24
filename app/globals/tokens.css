@@ -12,6 +12,8 @@
   --border: #E2E8F0;
   --border-rgb: 226 232 240;
   --danger: #B42318;
+  --status-ready: #059669;
+  --status-offline: #D97706;
   --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", Consolas, monospace;
   --radius: 6px;

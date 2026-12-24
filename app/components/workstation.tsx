@@ -40,7 +40,7 @@ function ExamStrip() {
   const { openTool } = useWorkstation();
   const [birth, setBirth] = useState("");
   const [asOf, setAsOf] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false);  const [includeStamp, setIncludeStamp] = useState(true);
   const age = useMemo(() => {
     if (!birth || !asOf) return null;
     try { return examAge(birth, asOf); } catch { return null; }
@@ -52,19 +52,18 @@ function ExamStrip() {
   }, [age]);
   return <section className="exam-strip" id="exam-presets" aria-labelledby="presets-title">
     <h2 id="presets-title">Exam Presets &amp; Inline Cut-Off Age</h2>
-    <div className="preset-buttons">{presetActions.slice(0, 3).map(preset =>
-      <button key={preset.href} className="plain-button" onClick={() => openTool(preset.href, false)}>{preset.title}</button>)}</div>
+    <div className="preset-cards">{presetActions.slice(0, 3).map((preset, index) =>      <div className="preset-card" key={preset.href}>        <button className="plain-button" onClick={() => {          const url = new URL(preset.href, window.location.origin);          if (index === 0) {            if (includeStamp) url.searchParams.set("stamp", "1");            else url.searchParams.delete("stamp");          }          openTool(url.pathname + url.search, false);        }}>{preset.title}</button>        {index < 2 && <span className="preset-spec mono">{index === 0 ? "350×450 px · JPG" : "140×60 px · JPG"}</span>}        {index === 0 && <label className="stamp-option"><input type="checkbox" checked={includeStamp} onChange={e => setIncludeStamp(e.target.checked)}/> Include Name + Date of Photo (DOP) strip</label>}      </div>)}</div>
     <div className="inline-age">
-      <label className="field-label">Date of birth<input type="date" value={birth} onChange={e => setBirth(e.target.value)}/></label>
-      <label className="field-label">As-of date<input type="date" value={asOf} onChange={e => setAsOf(e.target.value)}/></label>
+      <label className="field-label">Date of birth<input type="date" value={birth} onChange={e => { setBirth(e.target.value); setCopied(false); }}/></label>
+      <label className="field-label">As-of date<input type="date" value={asOf} onChange={e => { setAsOf(e.target.value); setCopied(false); }}/></label>
       <div className="date-shortcuts">{[["01 Jan 2026", "2026-01-01"], ["01 Aug 2026", "2026-08-01"], ["Today", "today"]].map(([label, value]) =>
         <button key={value} className="plain-button" onClick={() => { const now = new Date(); setAsOf(value === "today" ? [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-") : value); setCopied(false); }}>{label}</button>)}</div>
-      <output className="age-output mono" aria-live="polite">{age ? age.years + " Years • " + age.months + " Months • " + age.days + " Days" : birth && asOf ? "Check date order" : "Years • Months • Days"}</output>
+      <output className={"age-output mono" + (!age ? " age-example" : "")} aria-live="polite">{age ? age.years + " Years • " + age.months + " Months • " + age.days + " Days" : birth && asOf ? "Check date order" : "Example: 24 Years • 03 Months • 12 Days"}</output>
       <button className="plain-button" disabled={!age} onClick={async () => {
         if (!age) return;
-        try { await navigator.clipboard.writeText(age.years + " Years • " + age.months + " Months • " + age.days + " Days"); setCopied(true); setTimeout(() => setCopied(false), 2500); }
+        try { await navigator.clipboard.writeText(age.years + " Years • " + age.months + " Months • " + age.days + " Days"); setCopied(true); setTimeout(() => setCopied(false), 2000); }
         catch { notify("Copy unavailable in this browser."); }
-      }}>{copied ? "Copied" : "Copy Result"}</button>
+      }}>{copied ? "Copied ✓" : "Copy Result"}</button>
     </div>
   </section>;
 }

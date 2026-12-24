@@ -111,7 +111,7 @@ export function Header() {
 
     <div className="status-strip"><div className="portal-width status-inner">
 
-      <div className="engine-status" role="status"><span className="status-dot" aria-hidden="true"/> {!ready ? "Loading local tools" : online ? "Client-Side Engine: Ready (WebAssembly / Canvas)" : "Offline Mode (Local Processing Active)"} <span className="mono">· 0 Bytes Uploaded</span> <Telemetry/></div>
+      <div className="engine-status" role="status"><span className={"status-dot " + (online ? "ready-dot" : "offline-dot")} aria-hidden="true"/> {!ready || online ? "Local Engine Ready (Canvas & PDF)" : "Offline Mode · Local Processing Active"} <span className="mono">· 0 Bytes Uploaded</span> <Telemetry/></div>
 
       <nav aria-label="Quick jumps"><Link href="/#exam-presets">Exam Presets</Link><a href="https://wa.me/916033571851?text=Hello%2C%20I%20need%20help%20with%20an%20application." target="_blank" rel="noopener noreferrer">WhatsApp Assistance</a><Link href="/#architecture">Architecture &amp; Privacy</Link><Link className="mono" href="/about">v1.2</Link></nav>
 

@@ -152,7 +152,7 @@ export default function PdfToolsPage() {
         </select></label>}
         {(operation === "watermark" || operation === "metadata") && <label className="field-label">{operation === "watermark" ? "Watermark text" : "Document title"}
           <input value={text} onChange={e => setText(e.target.value)}/></label>}
-        {operation === "compress" && <><SizeTarget value={target} unit={unit} onValue={setTarget} onUnit={setUnit}/>
+        {operation === "compress" && <><SizeTarget pdf value={target} unit={unit} onValue={setTarget} onUnit={setUnit}/>
           <p>When needed, compression renders pages as images. Selectable text, links and forms may be lost. Supports up to 40 pages.</p></>}
         <button className="primary-action" disabled={busy || !files.length || (operation === "merge" && files.length < 2)} onClick={process}>
           {busy ? "Processing..." : "Process PDF"}

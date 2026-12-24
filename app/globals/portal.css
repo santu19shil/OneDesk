@@ -5,7 +5,8 @@
 .status-inner nav { gap: 16px; }
 .status-inner a:hover { color: var(--primary); text-decoration: underline; }
 .engine-status { gap: 6px; }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex: none; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-ready); flex: none; }
+.status-dot.offline-dot { background: var(--status-offline); }
 .portal-header-inner { min-height: 64px; }
 .portal-brand { color: var(--primary); }
 .portal-brand small { color: var(--text-secondary); }
@@ -136,6 +137,18 @@ button:active:not(:disabled), .hero-actions a:active { transform: translateY(1px
 .assistance-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-block: 12px; }
 .assistance-fields .field-label { flex: 1 1 190px; }
 .portal-header kbd, .mono, .metrics { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.preset-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset-card { display: grid; align-content: start; gap: 4px; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; background: var(--bg-surface); }
+.preset-card .plain-button { justify-content: flex-start; min-height: 28px; padding: 2px 4px; color: var(--primary); }
+.preset-spec, .stamp-option { color: var(--text-secondary); font-size: .75rem; }
+.stamp-option { display: flex; align-items: center; gap: 5px; }
+.stamp-option input { accent-color: var(--primary); }
+.age-example { color: var(--text-secondary); }
+.message-preview, .assistance-trust { flex: 1 1 100%; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--bg-page); }
+.message-preview p { overflow-wrap: anywhere; white-space: pre-wrap; margin-top: 4px; }
+.assistance-trust { display: grid; grid-template-columns: 1fr 2fr; gap: 8px 16px; background: var(--bg-surface); }
+nav[aria-label="PDF operations"] button[aria-pressed="true"] { background: var(--primary); color: white; }
+@media (max-width: 650px) { .assistance-trust { grid-template-columns: minmax(0, 1fr); } .age-output { white-space: normal; } }
 @media (max-width: 900px) {
   .status-inner { flex-wrap: wrap; padding-block: 5px; gap: 4px; }
   .status-inner nav { flex-wrap: wrap; gap: 10px; }
