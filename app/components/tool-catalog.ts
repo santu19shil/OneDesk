@@ -1,38 +1,42 @@
-import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid, TextCursorInput, GraduationCap, BriefcaseBusiness } from "lucide-react";
+import { Files, Image, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode, ScanLine, Printer, PaintBucket, LayoutGrid, TextCursorInput } from "lucide-react";
 
-export const groups = ["Document, PDF & Image Processing", "Education, Scholarships & Recruitment Portals", "Calculators & Workspace Utilities"] as const;
+export const groups = ["PDF & Docs", "Exam & Photo", "Print & ID", "Calculators & Everyday"] as const;
 
 export const tools = [
-  { code: "UTIL-15", href: "/scholarships", title: "Scholarships", description: "Browse scholarship listings and links to official application portals.", formats: ["WEB"], group: groups[1], icon: GraduationCap, keywords: "education scholarship official" },
-  { code: "UTIL-16", href: "/jobs-exams", title: "Jobs & Exams", description: "Find recruitment notices, exam information and official application links.", formats: ["WEB"], group: groups[1], icon: BriefcaseBusiness, keywords: "government recruitment exam jobs" },
-  { code: "UTIL-14", href: "/id-card-studio", title: "ID Card Layout Studio", description: "Prepare organization cards with front and back layouts.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: LayoutGrid, keywords: "school employee visitor card print badge" },
-  { code: "UTIL-13", href: "/text-files", title: "File & Text Utilities", description: "Clean text, make checklists and rename files in batches.", formats: ["TXT", "ZIP"], group: groups[2], icon: TextCursorInput, keywords: "unicode hindi word count character rename checklist" },
-  { code: "UTIL-12", href: "/print-studio", title: "Universal Print Studio", description: "Preview, arrange, print and save local documents as PDF.", formats: ["PDF", "JPG", "TXT"], group: groups[0], icon: Printer, keywords: "print printer booklet pages per sheet pdf save layout" },
-  { code: "UTIL-09", href: "/print-job", title: "Print Job Calculator", description: "Estimate printing costs, charges and profit.", formats: ["NUM", "PDF"], group: groups[2], icon: Printer, keywords: "print bill pricing paper duplex cost profit" },
-  { code: "UTIL-10", href: "/background-studio", title: "Bulk Photo Background Studio", description: "Replace photo backgrounds locally and export batches.", formats: ["JPG", "PNG", "ZIP"], group: groups[0], icon: PaintBucket, keywords: "background remove photo passport batch zip" },
-  { code: "UTIL-11", href: "/mixed-photo-sheets", title: "Mixed Customer Photo Sheet Maker", description: "Pack customer photos onto print-ready sheets.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: LayoutGrid, keywords: "passport photo print sheet layout 4x6 a4 customer" },
-  { code: "UTIL-04", href: "/document-scanner", title: "Smart Document Scanner", description: "Capture, crop, enhance and export document scans locally.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: ScanLine, keywords: "scan camera document perspective crop" },
-  { code: "UTIL-01", href: "/pdf-tools", title: "PDF Tools", description: "Merge, split, rotate and edit PDF documents.", formats: ["PDF", "JPG", "PNG"], group: groups[0], icon: Files, keywords: "merge split rotate compress" },
-  { code: "UTIL-02", href: "/photo-signature", title: "Photo & Signature", description: "Resize, crop and convert application photos and signatures.", formats: ["JPG", "PNG", "WEBP"], group: groups[0], icon: Image, keywords: "passport photo signature resize" },
-  { code: "UTIL-03", href: "/documents", title: "Documents", description: "Create resumes, letters and invoices.", formats: ["TXT"], group: groups[0], icon: FilePenLine, keywords: "resume cv letter invoice" },
-  { code: "UTIL-06", href: "/calculators", title: "Calculators", description: "Calculate age, percentages, dates and more.", formats: ["NUM"], group: groups[2], icon: Calculator, keywords: "age percentage emi date qr text" },
-  { code: "UTIL-07", href: "/productivity", title: "Productivity", description: "Plan tasks, habits and focus time.", formats: ["LOCAL"], group: groups[2], icon: ListTodo, keywords: "tasks planner timer habits notes" },
-  { code: "UTIL-08", href: "/qr", title: "QR Code Generator", description: "Create downloadable website, text and payment codes.", formats: ["PNG", "SVG"], group: groups[2], icon: QrCode, keywords: "qr upi barcode" },
+  { code: "UTIL-01", href: "/pdf-tools", title: "PDF Tools", description: "Merge, split, compress PDF files", formats: ["PDF"], group: groups[0], icon: Files, keywords: "merge split compress" },
+  { code: "UTIL-02", href: "/photo-signature", title: "Photo & Signature", description: "Resize photos and signatures for applications", formats: ["JPG", "PNG"], group: groups[1], icon: Image, keywords: "photo signature resize" },
+  { code: "UTIL-03", href: "/documents", title: "Documents", description: "Create resumes and letters", formats: ["TXT"], group: groups[2], icon: FilePenLine, keywords: "resume letter document" },
+  { code: "UTIL-04", href: "/calculators", title: "Calculators", description: "Calculate age, percentages and dates", formats: ["NUM"], group: groups[3], icon: Calculator, keywords: "age percentage date" },
+  { code: "UTIL-04", href: "/calculators", title: "Cut-Off Age Calculator", description: "Calculate age against exam cut-off dates", formats: ["NUM"], group: groups[3], icon: CalendarDays, keywords: "age cut-off exam" },
+  { code: "UTIL-04", href: "/calculators", title: "Print Job Calculator", description: "Calculate print job cost per page", formats: ["NUM"], group: groups[3], icon: Calculator, keywords: "print cost per page" },
+  { code: "UTIL-04", href: "/qr", title: "QR Code Generator", description: "Create downloadable QR codes", formats: ["PNG", "SVG"], group: groups[3], icon: QrCode, keywords: "qr code link text" },
+  { code: "UTIL-04", href: "/print-studio", title: "A4 ID & Photo Print", description: "Place ID cards/photos on A4 sheet and print", formats: ["PDF"], group: groups[2], icon: Printer, keywords: "a4 id photo print layout print" },
+  { code: "UTIL-01", href: "/pdf-tools", title: "Merge PDF", description: "Merge multiple PDF files into one", formats: ["PDF"], group: groups[0], icon: Files, keywords: "merge pdf" },
+  { code: "UTIL-02", href: "/photo-signature", title: "Split & Rotate PDF", description: "Split and rotate PDF pages", formats: ["PDF"], group: groups[0], icon: Image, keywords: "split rotate pdf" },
+  { code: "UTIL-03", href: "/pdf-tools", title: "Compress PDF", description: "Compress PDF to target size", formats: ["PDF"], group: groups[0], icon: Files, keywords: "compress pdf" },
+  { code: "UTIL-03", href: "/pdf-tools", title: "Images to PDF", description: "Convert images to PDF format", formats: ["PDF"], group: groups[0], icon: Image, keywords: "image to pdf" },
+  { code: "UTIL-01", href: "/pdf-tools", title: "Rotate PDF", description: "Rotate PDF pages left or right", formats: ["PDF"], group: groups[0], icon: Image, keywords: "rotate pdf" },
+  { code: "UTIL-03", href: "/documents", title: "Letters", description: "Create resignation, leave and consent letters", formats: ["TXT"], group: groups[2], icon: FilePenLine, keywords: "resignation leave consent letter" },
+  { code: "UTIL-02", href: "/photo-signature", title: "Exam Photo & Signature", description: "Resize photos 20-50 KB and signatures 10-20 KB", formats: ["JPG", "PNG"], group: groups[1], icon: Image, keywords: "passport signature upsc ssc" },
+  { code: "UTIL-01", href: "/id-card-studio", title: "A4 ID & Photo Print", description: "Place ID cards/photos on A4 sheet", formats: ["PDF"], group: groups[2], icon: LayoutGrid, keywords: "a4 id card photo print" },
+  { code: "UTIL-08", href: "/qr", title: "QR Code Generator", description: "Generate QR codes for links and text", formats: ["PNG", "SVG"], group: groups[3], icon: QrCode, keywords: "qr code link text payment" },
 ] as const;
 
 export const quickActions = [
   { title: "Merge PDF", href: "/pdf-tools?tool=merge", icon: FilePlus },
-  { title: "Passport Photo Maker", href: "/photo-signature?tool=passport", icon: ScanFace },
-  { title: "Signature Resizer", href: "/photo-signature?tool=signature", icon: PenLine },
-  { title: "Age Calculator", href: "/calculators?tool=age", icon: CalendarDays },
-] as const;
+  { title: "Split & Rotate PDF", href: "/photo-signature?tool=rotate", icon: Image },
+  { title: "Compress PDF", href: "/pdf-tools?tool=compress", icon: FilePlus },
+  { title: "Images to PDF", href: "/pdf-tools?tool=image2pdf", icon: Image },
+  { title: "Exam Photo & Signature", href: "/photo-signature", icon: Image },
+  { title: "A4 ID & Photo Print", href: "/print-studio", icon: Printer },
+  { title: "Cut-Off Age Calculator", href: "/calculators?tool=age", icon: CalendarDays },
+  { title: "Text & QR", href: "/qr", icon: QrCode },
+];
 
 export const presetActions = [
-  { title: "UPSC / SSC Photo 20–50 KB", href: "/photo-signature?tool=passport&target=50&stamp=1", icon: ScanFace },
-  { title: "Signature 10–20 KB", href: "/photo-signature?tool=signature&target=20", icon: PenLine },
   { title: "PDF Compress < 200 KB", href: "/pdf-tools?tool=compress&target=200", icon: FilePlus },
-  { title: "Cut-Off Age Calculator", href: "/calculators?tool=exam-age#exam-age", icon: CalendarDays },
-] as const;
+  { title: "Cut-Off Age Calculator", href: "/calculators?tool=age", icon: CalendarDays },
+];
 
 export function searchTools(query: string) {
   const normalized = query.trim().toLowerCase();

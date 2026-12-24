@@ -8,23 +8,17 @@ import { QRButton } from "./qr-dialog";
 
 const links = [
   ["/pdf-tools", "PDF Tools"], ["/photo-signature", "Photo & Signature"],
-  ["/scholarships", "Scholarships"], ["/jobs-exams", "Jobs & Exams"],
   ["/documents", "Documents"], ["/calculators", "Calculators"],
 ] as const;
 type TextSize = "small" | "normal" | "large";
 
 export function Header() {
   const [size, setSize] = useState<TextSize>("normal");
-  const [online, setOnline] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const previous = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const updateOnline = () => setOnline(navigator.onLine);
-    updateOnline();
-    window.addEventListener("online", updateOnline);
-    window.addEventListener("offline", updateOnline);
     try {
       const saved = localStorage.getItem("onedesk.text-size");
       if (saved === "small" || saved === "large") {
@@ -46,8 +40,6 @@ export function Header() {
     window.addEventListener("keydown", shortcut);
     return () => {
       window.removeEventListener("keydown", shortcut);
-      window.removeEventListener("online", updateOnline);
-      window.removeEventListener("offline", updateOnline);
     };
   }, []);
 
@@ -70,7 +62,6 @@ export function Header() {
         {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
       </nav>
       <div className="directory-controls">
-        <span className="engine-pill" role="status"><span className={"status-dot " + (online ? "ready-dot" : "offline-dot")}/><span>{online ? "Local Engine Ready" : "Offline Mode"} <span className="mono">· 0 B Uploaded</span><small>All files stay in your browser</small></span></span>
         <button className="directory-search" aria-label="Search tools (Ctrl+K)" onClick={() => { previous.current = document.activeElement as HTMLElement; setSearchOpen(true); }}><Search size={16}/><kbd>Ctrl+K</kbd></button>
         <QRButton/>
         <div className="size-controls" role="group" aria-label="Text size">

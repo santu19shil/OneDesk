@@ -17,6 +17,7 @@ import { QRProvider } from "@/components/qr-dialog";
 import { WorkstationProvider } from "@/components/workstation-navigation";
 import { Toasts } from "@/components/toasts";
 import { UniversalPrintProvider } from "@/components/universal-print";
+import { DeveloperContact } from "@/components/developer-contact";
 
 export const metadata = {
   title: { default: "OneDesk | Digital Utility Portal", template: "%s | OneDesk" },
@@ -31,8 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <footer className="portal-footer directory-footer" id="architecture"><div className="portal-width footer-columns">
       <section><h2>Tools</h2><Link href="/pdf-tools">PDF Tools</Link><Link href="/photo-signature">Photo &amp; Signature</Link><Link href="/print-studio">Print Studio</Link></section>
       <section><h2>Exam Standards</h2><p className="mono">UPSC · SSC · IBPS · State PSC</p><Link href="/#exam-presets">Exam Presets</Link><p>Check the current notice for exact requirements.</p></section>
-      <section><h2>Privacy</h2><p>All files stay in your browser.</p><Link href="/privacy">Privacy Policy</Link><Link href="/accessibility">Accessibility</Link></section>
-      <section><h2>OneDesk <span className="mono">v1.2</span></h2><Link href="/about">About</Link><Link href="/terms">Terms of Use</Link></section>
+      <section><h2>Privacy</h2><Link href="/privacy">Privacy Policy</Link><Link href="/accessibility">Accessibility</Link></section>
+      <DeveloperContact/>
     </div></footer>
     <Toasts/>
   </WorkstationProvider></UniversalPrintProvider></QRProvider></IntakeProvider></body></html>;
