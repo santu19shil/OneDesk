@@ -1,11 +1,10 @@
-"use client";
+"use client"
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState } from "react";
 import { tools } from "./tool-catalog";
 import { useWorkstation } from "./workstation-navigation";
 import { FileIntake } from "./intake";
