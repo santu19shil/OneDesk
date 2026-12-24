@@ -10,7 +10,7 @@ export const Card = ({
   children,
 }: CardProps) => {
   return (
-    <div className={cn("rounded-md border bg-card p-6", className)}>
+    <div className={cn("ui-card rounded-md border bg-card p-6", className)}>
       {children}
     </div>
   );

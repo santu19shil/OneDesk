@@ -2,7 +2,6 @@
 // Global test configurations and utilities
 
 import "@testing-library/jest-dom";
-import "vitest/globals";
 
 // Extend expect with matcher utilities
 expect.extend({

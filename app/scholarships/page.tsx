@@ -3,8 +3,7 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
-import { Input } from "@/components/u/ui/input";
-import { useState , useCallback} from "react";
+import { useState} from "react";
 
 type Scholarship = {
   id: string;
@@ -76,36 +75,13 @@ const scholarships: Scholarship[] = [
 ];
 
 export default function ScholarshipsPage() {
-  const [filters, setFilters] = useState<{
-    state?: string;
-    educationLevel?: string;
-    class?: string;
-    degree?: string;
-    income?: string;
-    marks?: string;
-    category?: string;
-    deadline?: string;
-  }>({});
-
   const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredScholarships = scholarships.filter((scholarship) => {
-    const matchesSearch =
-      scholarship.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      scholarship.source.toLowerCase().includes(searchQuery.toLowerCase());
-
-    // Filter by eligibility keywords
-    const matchesEligibility =
-      (!filters.income || scholarship.eligibility.toLowerCase().includes(filters.income.toLowerCase())) &&
-      (!filters.marks || scholarship.eligibility.toLowerCase().includes(filters.marks.toLowerCase()));
-
-    return matchesSearch && matchesEligibility;
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const filteredScholarships = scholarships.filter(item => {
+    const term = searchQuery.trim().toLowerCase();
+    return [item.name, item.source, item.eligibility].join(" ").toLowerCase().includes(term) && (!verifiedOnly || item.verified);
   });
-
-  const handleReset = useCallback(() => {
-    setFilters({});
-    setSearchQuery("");
-  }, []);
+  const handleReset = () => { setSearchQuery(""); setVerifiedOnly(false); };
 
   return (
     <main className="py-8">
@@ -117,113 +93,14 @@ export default function ScholarshipsPage() {
           Search and filter scholarships by state, education level, income criteria, and more.
         </p>
 
-        {/* Filters Section */}
-        <Card className="mb-8 p-6">
-          <h3 className="font-medium mb-4">Filter Scholarships</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Education Level</label>
-              <select
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onChange={(e) => setFilters({ ...filters, educationLevel: e.target.value })}
-              >
-                <option value="">All levels</option>
-                <option value="undergraduate">Undergraduate</option>
-                <option value="postgraduate">Postgraduate</option>
-                <option value="phd">PhD</option>
-                <option value="diploma">Diploma</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Income Criteria</label>
-              <select
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onChange={(e) => setFilters({ ...filters, income: e.target.value })}
-              >
-                <option value="">All incomes</option>
-                <option value="below 2.5lakh">Below ₹2.5 lakh</option>
-                <option value="below 5lakh">Below ₹5 lakh</option>
-                <option value="below 8lakh">Below ₹8 lakh</option>
-                <option value="below 10lakh">Below ₹10 lakh</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Category</label>
-              <select
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-              >
-                <option value="">All categories</option>
-                <option value="general">General</option>
-                <option value="obc">OBC</option>
-                <option value="sc">SC</option>
-                <option value="st">ST</option>
-                <option value="ews">EWS</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 mt-6">
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Class/Year</label>
-              <select
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onChange={(e) => setFilters({ ...filters, class: e.target.value })}
-              >
-                <option value="">All classes</option>
-                <option value="10">Class 10</option>
-                <option value="12">Class 12</option>
-                <option value="graduation">Graduation</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Degree</label>
-              <select
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onChange={(e) => setFilters({ ...filters, degree: e.target.value })}
-              >
-                <option value="">All degrees</option>
-                <option value="engineering">Engineering</option>
-                <option value="medical">Medical</option>
-                <option value="arts">Arts</option>
-                <option value="science">Science</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="text-sm text-muted-foreground mb-2">Deadline</label>
-            <select
-              className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              onChange={(e) => setFilters({ ...filters, deadline: e.target.value })}
-            >
-              <option value="">All deadlines</option>
-              <option value="upcoming">Upcoming deadlines</option>
-              <option value="expired">Expired</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="text-sm text-muted-foreground mb-2">Search</label>
-            <Input
-              placeholder="Search scholarships..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            />
-          </div>
-
-          <div className="mt-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleReset}
-            >
-              Reset Filters
-            </Button>
-          </div>
-        </Card>
-
+        <section className="ui-card listing-filters" aria-label="Filter scholarships">
+          <label className="field-label">Search scholarships
+            <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Name, source or eligibility"/>
+          </label>
+          <label className="check-label"><input type="checkbox" checked={verifiedOnly} onChange={e => setVerifiedOnly(e.target.checked)}/> Previously verified only</label>
+          <Button variant="outline" onClick={handleReset}>Reset filters</Button>
+        </section>
+        <p className="listing-note">Listings are dated reference entries. Confirm deadlines and eligibility with the official source.</p>
         {/* Scholarship Listings */}
         <div>
           {filteredScholarships.length === 0 && (
@@ -245,7 +122,7 @@ export default function ScholarshipsPage() {
                     scholarship.verified ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive",
                   )}
                 >
-                  {scholarship.verified ? "Verified" : "Unverified"}
+                  {scholarship.verified ? "Previously verified" : "Unverified"}
                 </span>
               </div>
 
@@ -280,7 +157,7 @@ export default function ScholarshipsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:text-primary/90 transition-colors">
-                  Apply Now →
+                  Official website →
                 </a>
                 <a
                   href={scholarship.notification}

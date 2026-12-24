@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState , useCallback} from "react";
+import { useState, useCallback, useEffect } from "react";
 import QRCode from "qrcode";
 
 // Calculator Types
@@ -41,7 +41,7 @@ const calculatorData: Record<CalculatorType, {
       { label: "Current Year", value: 2025 },
     ],
     description: "Calculate age from birth year",
-    calculate: (v) => v.currentYear - v.birthYear,
+    calculate: (v) => v["current year"] - v["birth year"],
   },
   "date-diff": {
     title: "Date Difference Calculator",
@@ -234,24 +234,51 @@ export default function CalculatorsPage() {
   });
   const [result, setResult] = useState<number | string>("0");
   const [error, setError] = useState<string | null>(null);
-  const [activeTextTool, setActiveTextTool] = useState<TextToolType>("word-counter");
   const [activeQRType, setActiveQRType] = useState<QRType>("url");
   const [qrText, setQrText] = useState("");
+  const [dates, setDates] = useState({ start: "", end: "" });
+  // Resolve URL defaults after hydration so the static page remains stable.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    const tool = new URLSearchParams(window.location.search).get("tool");
+    if (tool && Object.hasOwn(calculatorData, tool)) setActiveCalculator(tool as CalculatorType);
+    setCalcValues(values => ({ ...values, "age-current-year": new Date().getFullYear() }));
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleCalculate = useCallback(() => {
     const tool = calculatorData[activeCalculator];
     if (!tool) return;
 
     try {
-      const values = { ...calcValues };
+      if (activeCalculator === "date-diff") {
+        if (!dates.start || !dates.end) { setError("Choose both dates."); return; }
+        setResult(Math.abs(Date.parse(dates.end) - Date.parse(dates.start)) / 86400000);
+        setError(null);
+        return;
+      }
+      const values = Object.fromEntries(tool.fields.map(field => {
+        const label = field.label.toLowerCase();
+        const key = activeCalculator + "-" + label.replace(/\s+/g, "-");
+        return [label, calcValues[key] ?? field.value];
+      }));
+      if (activeCalculator === "emi" && values["tenure (months)"] <= 0) {
+        setError("Tenure must be greater than zero."); return;
+      }
+      if (activeCalculator === "percentage" && values.whole === 0) {
+        setError("Whole must be greater than zero."); return;
+      }
       const calculated = tool.calculate(values);
-      setResult(typeof calculated === "number" ? calculated : calculated);
+      if (typeof calculated === "number" && !Number.isFinite(calculated)) {
+        setError("Enter valid values."); return;
+      }
+      setResult(calculated);
       setError(null);
-    } catch (e) {
+    } catch {
       setError("Calculation error");
       setResult("0");
     }
-  }, [calcValues, activeCalculator]);
+  }, [calcValues, activeCalculator, dates]);
 
   const handleFieldChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -260,46 +287,6 @@ export default function CalculatorsPage() {
       [name]: Number(value || 0),
     });
   }, [calcValues]);
-
-  const handleTextToolChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const { value } = e.target;
-    // Process based on tool type
-    let resultText = value;
-
-    switch (activeTextTool) {
-      case "word-counter": {
-        const words = value.trim().split(/\s+/).filter((w) => w.length > 0).length;
-        const characters = value.length;
-        setResult(`Words: ${words}\nCharacters: ${characters}`);
-        return;
-      }
-      case "character-counter": {
-        const withSpaces = value.length;
-        const withoutSpaces = value.replace(/\s/g, "").length;
-        setResult(`With spaces: ${withSpaces}\nWithout spaces: ${withoutSpaces}`);
-        return;
-      }
-      case "case-converter": {
-        const lower = value.toLowerCase();
-        const upper = value.toUpperCase();
-        const title = value.replace(/\w\S*/g, (txt) =>
-          txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase()
-        );
-        setResult(`Lowercase: ${lower}\nUPPERCASE: ${upper}\nTitle Case: ${title}`);
-        return;
-      }
-      case "formatter": {
-        const normalized = value.replace(/\s+/g, " ").trim();
-        setResult(`Normalized: "${normalized}"`);
-        return;
-      }
-      case "remove-spaces": {
-        const noSpaces = value.replace(/\s+/g, "");
-        setResult(`Without spaces: "${noSpaces}"`);
-        return;
-      }
-    }
-  }, [activeTextTool]);
 
   const generateQR = useCallback(async () => {
     if (!qrText.trim()) {
@@ -317,7 +304,7 @@ export default function CalculatorsPage() {
       link.click();
       URL.revokeObjectURL(url);
       setResult("QR code generated and downloaded.");
-    } catch (err) {
+    } catch {
       setResult("Failed to generate QR code.");
     }
   }, [qrText]);
@@ -340,7 +327,7 @@ export default function CalculatorsPage() {
               key={key}
               variant={activeCalculator === key ? "default" : "outline"}
               size="sm"
-              onClick={() => setActiveCalculator(key as CalculatorType)}
+              onClick={() => { setActiveCalculator(key as CalculatorType); setError(null); setResult(""); }}
               className="flex-1 rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors"
             >
               {calculatorData[key as CalculatorType].title}
@@ -355,15 +342,20 @@ export default function CalculatorsPage() {
             {calculatorData[activeCalculator]?.description}
           </p>
 
-          <form className="space-y-3">
-            {calculatorData[activeCalculator]?.fields.map((field, idx) => (
+          <form className="space-y-3" onSubmit={event => { event.preventDefault(); handleCalculate(); }}>
+            {activeCalculator === "date-diff" ? <div className="field-row">
+              <label className="field-label">Start date<input type="date" value={dates.start} required onChange={e => setDates({ ...dates, start: e.target.value })}/></label>
+              <label className="field-label">End date<input type="date" value={dates.end} required onChange={e => setDates({ ...dates, end: e.target.value })}/></label>
+            </div> : calculatorData[activeCalculator]?.fields.map((field, idx) => (
               <div key={idx} className="grid grid-cols-2 gap-3">
-                <label className="text-sm text-muted-foreground">{field.label}</label>
+                <label htmlFor={"calc-field-" + idx} className="text-sm text-muted-foreground">{field.label}</label>
                 <Input
+                  id={"calc-field-" + idx}
                   type="number"
                   min="0"
-                  name={field.label.toLowerCase().replace(/\s+/g, "-")}
-                  value={calcValues[field.label.toLowerCase().replace(/\s+/g, "-")] || 0}
+                  step="any"
+                  name={activeCalculator + "-" + field.label.toLowerCase().replace(/\s+/g, "-")}
+                  value={calcValues[activeCalculator + "-" + field.label.toLowerCase().replace(/\s+/g, "-")] ?? field.value}
                   onChange={handleFieldChange}
                   className="w-full rounded-md border border-border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 />
@@ -374,13 +366,11 @@ export default function CalculatorsPage() {
               <Button
                 variant="primary"
                 type="submit"
-                onClick={handleCalculate}
-                disabled={error !== null}
               >
                 Calculate
               </Button>
               {error && (
-                <p className="text-xs text-destructive mt-2">An error occurred during calculation.</p>
+                <p className="text-xs text-destructive mt-2">{error}</p>
               )}
             </div>
           </form>
@@ -398,32 +388,7 @@ export default function CalculatorsPage() {
           </Card>
         )}
 
-        {/* Text Tools Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          {Object.entries(textToolData).map(([key, data]) => (
-            <Card key={key} className="p-4">
-              <h4 className="font-medium mb-2">{data.title}</h4>
-              <p className="text-xs text-muted-foreground line-clamp-1">
-                {data.description}
-              </p>
-              <textarea
-                className="w-full h-24 rounded-md border border-border px-3 py-2 resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                placeholder={data.title.toLowerCase().replace(/-/g, " ")}
-                onChange={handleTextToolChange}
-                aria-label={data.title.toLowerCase().replace(/-/g, " ")}
-              />
-              <div className="mt-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {}}
-                >
-                  Process
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <TextUtilities/>
 
         {/* QR Code Generator Section */}
         <Card className="mb-8">
@@ -521,4 +486,22 @@ export default function CalculatorsPage() {
       </div>
     </main>
   );
+}
+
+function TextUtilities() {
+  const [tool, setTool] = useState<TextToolType>("word-counter");
+  const [text, setText] = useState("");
+  const output = tool === "word-counter" ? "Words: " + (text.trim() ? text.trim().split(/\s+/).length : 0)
+    : tool === "character-counter" ? "Characters: " + text.length
+    : tool === "case-converter" ? text.toUpperCase()
+    : tool === "formatter" ? text.trim().replace(/\s+/g, " ")
+    : text.replace(/\s+/g, "");
+  return <Card className="mb-8">
+    <h2 className="font-medium mb-4">Text utilities</h2>
+    <label className="field-label">Tool<select value={tool} onChange={e => setTool(e.target.value as TextToolType)}>
+      {Object.entries(textToolData).map(([id, item]) => <option key={id} value={id}>{item.title}</option>)}
+    </select></label>
+    <label className="field-label">Input text<textarea value={text} onChange={e => setText(e.target.value)} rows={4}/></label>
+    <p role="status" className="text-output">{output || "Enter text to see the result."}</p>
+  </Card>;
 }

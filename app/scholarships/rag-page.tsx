@@ -1,6 +1,5 @@
 "use client";
 import { FreshnessBadge } from "@/components/freshness-badge";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
@@ -279,14 +278,8 @@ const initialRAGState: RAGKnowledgeBase = {
 
 // Mock retrieval function - in production this would fetch from actual sources
 const retrieveScholarshipInfo = async (query: string) => {
-  // In production: fetch from official APIs, parse notifications, etc.
-  // For now, return initial state
-  return initialRAGState.scholarships;
-};
-
-const retrieveJobExamInfo = async (query: string) => {
-  // In production: fetch from official sources
-  return initialRAGState.jobExams;
+  const term = query.trim().toLowerCase();
+  return initialRAGState.scholarships.filter(item => [item.name, item.source, item.eligibility].join(" ").toLowerCase().includes(term));
 };
 
 // ==========================================
@@ -294,7 +287,6 @@ const retrieveJobExamInfo = async (query: string) => {
 // ==========================================
 
 export default function RAGScholarshipsPage() {
-  const [ragState, setRagState] = useState<RAGKnowledgeBase>(initialRAGState);
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<RAGScholarship[]>([]);
   const [isRetrieving, setIsRetrieving] = useState(false);
@@ -307,13 +299,13 @@ export default function RAGScholarshipsPage() {
     try {
       const scholarships = await retrieveScholarshipInfo(searchTerm);
       setSearchResults(scholarships);
-    } catch (err) {
+    } catch {
       setError("Failed to retrieve scholarship information");
       setSearchResults([]);
     } finally {
       setIsRetrieving(false);
     }
-  }, [retrieveScholarshipInfo]);
+  }, []);
 
   // Freshness badge component
 
@@ -322,10 +314,10 @@ export default function RAGScholarshipsPage() {
     <main className="py-8">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-3xl font-bold tracking-tight mb-6">
-          Scholarship Finder with RAG
+          Scholarship Finder
         </h1>
         <p className="text-muted-foreground mb-8">
-          Search scholarships with retrieval-augmented grounding in official sources.
+          Search the locally indexed scholarship listings. Check the official source for current details.
         </p>
 
         {/* Search Interface */}
@@ -352,11 +344,11 @@ export default function RAGScholarshipsPage() {
           </div>
 
           {isRetrieving && (
-            <p className="text-sm text-muted-foreground mt-2">Retrieving information from official sources…</p>
+            <p className="text-sm text-muted-foreground mt-2">Searching indexed listings…</p>
           )}
 
           {error && (
-            <p className="text-sm text-destructive mt-2">An error occurred during retrieval.</p>
+            <p className="text-sm text-destructive mt-2">Search could not be completed. Please try again.</p>
           )}
         </Card>
 
@@ -379,7 +371,7 @@ export default function RAGScholarshipsPage() {
         <div>
           {searchResults.length === 0 && !isRetrieving && (
             <p className="text-muted-foreground mb-4">
-              Enter a search term above to retrieve scholarship information from official sources.
+              Enter a search term above to search the indexed scholarship listings.
             </p>
           )}
 
@@ -427,7 +419,7 @@ export default function RAGScholarshipsPage() {
                       rel="noopener noreferrer"
                       className="text-primary hover:text-primary/90 transition-colors"
                     >
-                      Apply Now →
+                      Official website →
                     </a>
                     <a
                       href={scholarship.notification}
@@ -446,7 +438,7 @@ export default function RAGScholarshipsPage() {
                     {" "}
                     <strong>Freshness:</strong> {scholarship.freshness}
                     {" "}
-                    <strong>Retrieval:</strong> {scholarship.retrievalStatus}
+
                   </div>
                 </Card>
               ))}
@@ -456,8 +448,7 @@ export default function RAGScholarshipsPage() {
           {/* No results state */}
           {!isRetrieving && searchResults.length === 0 && (
             <p className="text-muted-foreground mb-4">
-              No scholarships found. The retrieval system may be unavailable or the
-              query did not match any indexed sources.
+              No scholarships found. Try a different search term.
             </p>
           )}
         </div>

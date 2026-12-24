@@ -1,474 +1,105 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/u/ui/button";
-import { Input } from "@/components/u/ui/input";
-import { Card } from "@/components/u/ui/card";
-import { useState, useRef, useCallback } from "react";
+import { useEffect, useState } from "react";
+import { downloadBlob } from "@/lib/download";
 
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
-const SUPPORTED_FORMATS = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+const modes = [
+  ["passport", "Passport photo"], ["signature", "Signature resizer"],
+  ["resizer", "Image resizer"], ["converter", "Format converter"], ["crop", "Crop image"],
+] as const;
+type Mode = (typeof modes)[number][0];
+const dimensions: Record<Mode, [number, number]> = {
+  passport: [350, 450], signature: [300, 100], resizer: [800, 800], converter: [0, 0], crop: [300, 300],
+};
 
 export default function PhotoSignaturePage() {
-  const [state, setState] = useState<PhotoState>({
-    tool: "resizer",
-    file: null,
-    dimensions: { width: 0, height: 0 },
-    quality: 0.92,
-    targetSizeKB: 100,
-    error: null,
-    crop: { x: 0, y: 0, width: 0, height: 0 },
-    rotation: 0,
-    preset: null,
-  });
-
-  const loadPreset = useCallback((preset: GovernmentPreset | null) => {
-    if (!preset) {
-      setState({ ...state, preset: null, dimensions: { width: 0, height: 0 } });
-      return;
-    }
-    setState({
-      ...state,
-      preset,
-      dimensions: {
-        width: preset.dimensions.width,
-        height: preset.dimensions.height,
-      },
-    });
+  const [mode, setMode] = useState<Mode>("passport");
+  const [file, setFile] = useState<File | null>(null);
+  const [width, setWidth] = useState("350");
+  const [height, setHeight] = useState("450");
+  const [format, setFormat] = useState("jpeg");
+  const [quality, setQuality] = useState("90");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const found = modes.find(([id]) => id === new URLSearchParams(window.location.search).get("tool"));
+    if (found) changeMode(found[0]);
   }, []);
-
-  const handleFileChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      if (!SUPPORTED_FORMATS.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
-        alert("Please select a JPG, PNG, or WebP image.");
-        return;
-      }
-
-      if (file.size > MAX_IMAGE_SIZE) {
-        alert(`Image exceeds 10MB limit. Your file is ${formatFileSize(file.size)}.`);
-        return;
-      }
-
-      // Read EXIF orientation
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          // Apply EXIF orientation
-          let orientation = 1;
-          if (img.width > img.height) orientation = 1; // landscape
-
-          setState({
-            ...state,
-            file,
-            dimensions: { width: img.width, height: img.height },
-            tool: "resizer",
-            error: null,
-            crop: { x: 0, y: 0, width: img.width, height: img.height },
-            rotation: 0,
-            preset: null,
-          });
-        };
-        img.src = e.target?.result as string;
-      };
-      reader.readAsDataURL(file);
-    },
-    []
-  );
-
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} bytes`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
-  const processImage = useCallback(async (): Promise<Blob | null> => {
-    if (!state.file) return null;
-    const url = URL.createObjectURL(state.file);
-    try {
-      const img = new Image();
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error("Failed to load image"));
-        img.src = url;
-      });
-      const canvas = document.createElement("canvas");
-      const rotated = document.createElement("canvas");
-      const quarterTurn = Math.abs(state.rotation % 180) === 90;
-      rotated.width = quarterTurn ? img.height : img.width;
-      rotated.height = quarterTurn ? img.width : img.height;
-      const rotationContext = rotated.getContext("2d");
-      if (!rotationContext) return null;
-      rotationContext.translate(rotated.width / 2, rotated.height / 2);
-      rotationContext.rotate(state.rotation * Math.PI / 180);
-      rotationContext.drawImage(img, -img.width / 2, -img.height / 2);
-      const crop = state.tool === "crop" ? state.crop : { x: 0, y: 0, width: rotated.width, height: rotated.height };
-      canvas.width = state.tool === "resizer" || state.tool === "signature" ? state.dimensions.width : crop.width;
-      canvas.height = state.tool === "resizer" || state.tool === "signature" ? state.dimensions.height : crop.height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx || !canvas.width || !canvas.height) return null;
-      const format = state.preset?.fileFormat === "jpg" ? "image/jpeg"
-        : state.preset?.fileFormat === "webp" ? "image/webp" : "image/png";
-      if (format === "image/jpeg") {
-        ctx.fillStyle = "white";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-      ctx.drawImage(rotated, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
-      return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, format, state.quality));
-    } catch {
-      return null;
-    } finally {
-      URL.revokeObjectURL(url);
+  function changeMode(next: Mode) {
+    setMode(next); setFile(null); setMessage("");
+    setWidth(String(dimensions[next][0])); setHeight(String(dimensions[next][1]));
+  }
+  function chooseFile(next: File | undefined) {
+    setMessage(""); setFile(null);
+    if (!next) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(next.type) || next.size > 10 * 1024 * 1024) {
+      setMessage("Choose a JPEG, PNG or WebP image up to 10 MB."); return;
     }
-  }, [state]);
-
-  const startProcessing = useCallback(
-    async () => {
-      setState({ ...state, error: null });
-      const result = await processImage();
-      if (result) {
-        const url = URL.createObjectURL(result);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `${state.tool}-output.${state.preset?.fileFormat || "png"}`;
-        link.click();
-        URL.revokeObjectURL(url);
-        setState({ ...state, error: null });
-      } else {
-        setState({ ...state, error: "Failed to process image" });
+    setFile(next);
+  }
+  async function processImage() {
+    if (!file || busy) return;
+    setBusy(true); setMessage("");
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve(); image.onerror = () => reject(new Error("The image could not be read.")); image.src = url;
+      });
+      const originalSize = mode === "converter";
+      const w = originalSize ? image.width : Number(width);
+      const h = originalSize ? image.height : Number(height);
+      if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 8192 || h > 8192 || w * h > 32000000) {
+        throw new Error("Enter valid dimensions up to 8192 pixels and 32 megapixels.");
       }
-    },
-    [state, processImage]
-  );
-
-  return (
-    <main className="py-8">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold tracking-tight mb-6">
-          Photo & Signature Tools
-        </h1>
-        <p className="text-muted-foreground mb-8">
-          Prepare passport photos, resize signatures, and prepare images for government applications — all in your browser.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Image Resizer */}
-          <Card key="resizer" className="h-full">
-            <div className="p-5">
-              <h3 className="font-medium mb-2">Image Resizer</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Resize images to exact dimensions for documents, photos, and applications
-              </p>
-
-              <Input
-                type="file"
-                accept="image/*"
-                className="w-full mb-3"
-                onChange={(e) => handleFileChange(e)}
-                disabled={state.tool !== "resizer"}
-                aria-label="Select image to resize"
-              />
-              {state.file && (
-                <div className="grid grid-cols-2 gap-2 mb-4">
-                  <label className="text-xs text-muted-foreground">Width</label>
-                  <Input
-                    type="number"
-                    min="1"
-                    className="w-full rounded-md border border-border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    value={state.dimensions.width}
-                    onChange={(e) =>
-                      setState({
-                        ...state,
-                        dimensions: { width: Number(e.target.value), height: state.dimensions.height },
-                      })
-                    }
-                    aria-label="Width in pixels"
-                  />
-                  <label className="text-xs text-muted-foreground">Height</label>
-                  <Input
-                    type="number"
-                    min="1"
-                    className="w-full rounded-md border border-border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    value={state.dimensions.height}
-                    onChange={(e) =>
-                      setState({
-                        ...state,
-                        dimensions: { width: state.dimensions.width, height: Number(e.target.value) },
-                      })
-                    }
-                    aria-label="Height in pixels"
-                  />
-                </div>
-              )}
-
-              <div className="mb-4">
-                <label className="text-xs text-muted-foreground">Target KB</label>
-                <Input
-                  type="number"
-                  min="1"
-                  value={state.targetSizeKB}
-                  className="w-full rounded-md border border-border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  onChange={(e) =>
-                    setState({ ...state, targetSizeKB: Number(e.target.value) })
-                  }
-                  aria-label="Target file size in KB"
-                />
-              </div>
-
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => startProcessing()}
-                disabled={!state.file || state.tool !== "resizer"}
-              >
-                Resize Image
-              </Button>
-
-              {state.error && (
-                <p className="text-xs text-destructive mt-2">An error occurred during processing.</p>
-              )}
-            </div>
-          </Card>
-
-          {/* Signature Resize */}
-          <Card key="signature" className="h-full">
-            <div className="p-5">
-              <h3 className="font-medium mb-2">Signature Resize</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Resize and compress signature images for applications
-              </p>
-
-              <Input
-                type="file"
-                accept="image/*"
-                className="w-full mb-3"
-                onChange={(e) => handleFileChange(e)}
-                disabled={state.tool !== "signature"}
-                aria-label="Select signature image"
-              />
-
-              {state.file && (
-                <div className="grid grid-cols-2 gap-2 mb-4">
-                  <label className="text-xs text-muted-foreground">Width</label>
-                  <Input
-                    type="number"
-                    min="1"
-                    className="w-full rounded-md border border-border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    value={state.dimensions.width}
-                    onChange={(e) =>
-                      setState({
-                        ...state,
-                        dimensions: { width: Number(e.target.value), height: state.dimensions.height },
-                      })
-                    }
-                    />
-                  <label className="text-xs text-muted-foreground">Height</label>
-                  <Input
-                    type="number"
-                    min="1"
-                    className="w-full rounded-md border border-border px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    value={state.dimensions.height}
-                    onChange={(e) =>
-                      setState({
-                        ...state,
-                        dimensions: { width: state.dimensions.width, height: Number(e.target.value) },
-                      })
-                    }
-                    />
-                </div>
-              )}
-
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => startProcessing()}
-                disabled={!state.file || state.tool !== "signature"}
-              >
-                Resize Signature
-              </Button>
-            </div>
-          </Card>
-
-          {/* Format Converter */}
-          <Card key="converter" className="h-full">
-            <div className="p-5">
-              <h3 className="font-medium mb-2">Format Converter</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                Convert between JPG, PNG, and WebP formats
-              </p>
-
-              <Input
-                type="file"
-                accept="image/*"
-                className="w-full mb-3"
-                onChange={(e) => handleFileChange(e)}
-                disabled={state.tool !== "converter"}
-                aria-label="Select image to convert"
-              />
-
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                <button
-                  type="button"
-                  className={cn(
-                    "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    state.preset?.fileFormat === "jpg" || state.tool !== "converter"
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-primary/10 hover:text-primary",
-                    "disabled:opacity-50 disabled:pointer-events-none"
-                  )}
-                  onClick={() =>
-                    setState({ ...state, preset: { ...(state.preset ?? { examName: "Custom", dimensions: state.dimensions, minSizeKB: 0, maxSizeKB: state.targetSizeKB, background: "white", signatureRequirements: "" }), fileFormat: "jpg" } })
-                  }
-                  aria-label="Convert to JPG"
-                >
-                  JPG
-                </button>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    state.preset?.fileFormat === "png" || state.tool !== "converter"
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-primary/10 hover:text-primary",
-                    "disabled:opacity-50 disabled:pointer-events-none"
-                  )}
-                  onClick={() =>
-                    setState({ ...state, preset: { ...(state.preset ?? { examName: "Custom", dimensions: state.dimensions, minSizeKB: 0, maxSizeKB: state.targetSizeKB, background: "white", signatureRequirements: "" }), fileFormat: "png" } })
-                  }
-                  aria-label="Convert to PNG"
-                >
-                  PNG
-                </button>
-                <button
-                  type="button"
-                  className={cn(
-                    "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    state.preset?.fileFormat === "webp" || state.tool !== "converter"
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-primary/10 hover:text-primary",
-                    "disabled:opacity-50 disabled:pointer-events-none"
-                  )}
-                  onClick={() =>
-                    setState({ ...state, preset: { ...(state.preset ?? { examName: "Custom", dimensions: state.dimensions, minSizeKB: 0, maxSizeKB: state.targetSizeKB, background: "white", signatureRequirements: "" }), fileFormat: "webp" } })
-                  }
-                  aria-label="Convert to WebP"
-                >
-                  WebP
-                </button>
-              </div>
-
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => startProcessing()}
-                disabled={!state.file || state.tool !== "converter"}
-              >
-                Convert
-              </Button>
-            </div>
-          </Card>
-        </div>
-
-        {/* Government Presets Section */}
-        <Card className="mt-8 h-full">
-          <div className="p-5">
-            <h3 className="font-medium mb-3">Government Exam Presets</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Select an exam preset to automatically set correct dimensions and format requirements
-            </p>
-
-            <div className="space-y-2">
-              <button
-                type="button"
-                className={cn(
-                  "flex items-center justify-between rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-primary/10",
-                  state.preset?.examName === "UPSC CSE" && "bg-primary text-primary-foreground"
-                )}
-                onClick={() => loadPreset({ examName: "UPSC CSE", dimensions: { width: 350, height: 450 }, fileFormat: "jpg", minSizeKB: 10, maxSizeKB: 100, background: "white", signatureRequirements: "black pen on white paper" })}
-              >
-                UPSC CSE
-                <span className="text-xs">350×450 · JPG · 10-100 KB</span>
-              </button>
-
-              <button
-                type="button"
-                className={cn(
-                  "flex items-center justify-between rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-primary/10",
-                  state.preset?.examName === "SSC CGL" && "bg-primary text-primary-foreground"
-                )}
-                onClick={() =>
-                  loadPreset({ examName: "SSC CGL", dimensions: { width: 350, height: 450 }, fileFormat: "jpg", minSizeKB: 10, maxSizeKB: 100, background: "white", signatureRequirements: "black pen on white paper" })}
-              >
-                SSC CGL
-                <span className="text-xs">350×450 · JPG · 10-100 KB</span>
-              </button>
-
-              <button
-                type="button"
-                className={cn(
-                  "flex items-center justify-between rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-primary/10",
-                  state.preset?.examName === "IBPS PO" && "bg-primary text-primary-foreground"
-                )}
-                onClick={() =>
-                  loadPreset({ examName: "IBPS PO", dimensions: { width: 240, height: 240 }, fileFormat: "jpg", minSizeKB: 5, maxSizeKB: 50, background: "white", signatureRequirements: "black pen on white paper" })}
-              >
-                IBPS PO
-                <span className="text-xs">240×240 · JPG · 5-50 KB</span>
-              </button>
-
-              <button
-                type="button"
-                className={cn(
-                  "flex items-center justify-between rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-primary/10",
-                  state.preset?.examName === "State PSC" && "bg-primary text-primary-foreground"
-                )}
-                onClick={() =>
-                  loadPreset({ examName: "State PSC", dimensions: { width: 350, height: 450 }, fileFormat: "jpg", minSizeKB: 10, maxSizeKB: 100, background: "white", signatureRequirements: "black pen on white paper" })}
-              >
-                State PSC
-                <span className="text-xs">350×450 · JPG · 10-100 KB</span>
-              </button>
-
-              <button
-                type="button"
-                className={cn(
-                  "flex items-center justify-between rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-primary/10",
-                  state.preset?.examName === "Custom" && "bg-primary text-primary-foreground"
-                )}
-                onClick={() => loadPreset(null)}
-              >
-                Custom
-                <span className="text-xs">Enter own requirements</span>
-              </button>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </main>
-  );
-}
-
-interface PhotoState {
-  tool: "resizer" | "signature" | "converter" | "crop" | "compress";
-  file: File | null;
-  dimensions: { width: number; height: number };
-  quality: number;
-  targetSizeKB: number;
-  error: string | null;
-  crop: { x: number; y: number; width: number; height: number };
-  rotation: number;
-  preset: GovernmentPreset | null;
-}
-
-interface GovernmentPreset {
-  examName: string;
-  dimensions: { width: number; height: number };
-  fileFormat: "jpg" | "png" | "webp";
-  minSizeKB: number;
-  maxSizeKB: number;
-  background: string;
-  signatureRequirements: string;
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Image processing is unavailable.");
+      if (format === "jpeg") { ctx.fillStyle = "white"; ctx.fillRect(0, 0, w, h); }
+      if (mode === "resizer" || mode === "converter") {
+        ctx.drawImage(image, 0, 0, w, h);
+      } else if (mode === "signature") {
+        const scale = Math.min(w / image.width, h / image.height);
+        const dw = image.width * scale, dh = image.height * scale;
+        if (format === "jpeg") { ctx.fillStyle = "white"; ctx.fillRect(0, 0, w, h); }
+        ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        // Center crop to the requested aspect ratio.
+        const scale = Math.max(w / image.width, h / image.height);
+        const sw = w / scale, sh = h / scale;
+        ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, 0, w, h);
+      }
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/" + format, Number(quality) / 100));
+      if (!blob) throw new Error("Image export failed.");
+      const extension = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
+      downloadBlob(blob, mode + "." + extension); setMessage("Image ready for download.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Image processing failed."); }
+    finally { URL.revokeObjectURL(url); setBusy(false); }
+  }
+  return <main>
+    <h1>Photo &amp; Signature</h1><p>Prepare images for applications and documents.</p>
+    <div className="tool-workbench">
+      <nav className="operation-nav" aria-label="Image tools">
+        {modes.map(([id, label]) => <button key={id} aria-pressed={mode === id} disabled={busy} onClick={() => changeMode(id)}>{label}</button>)}
+      </nav>
+      <section className="work-panel">
+        <h2>{modes.find(([id]) => id === mode)?.[1]}</h2>
+        <label className="field-label" htmlFor="image-file">Choose an image</label>
+        <input key={mode} id="image-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => chooseFile(e.target.files?.[0])}/>
+        {mode !== "converter" && <div className="field-row">
+          <label className="field-label">Width (px)<input type="number" min="1" max="8192" value={width} onChange={e => setWidth(e.target.value)}/></label>
+          <label className="field-label">Height (px)<input type="number" min="1" max="8192" value={height} onChange={e => setHeight(e.target.value)}/></label>
+        </div>}
+        <label className="field-label">Output format<select value={format} onChange={e => setFormat(e.target.value)}>
+          <option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option>
+        </select></label>
+        {format !== "png" && <label className="field-label">Quality (%)<input type="number" min="1" max="100" value={quality}
+          onChange={e => setQuality(String(Math.min(100, Math.max(1, Number(e.target.value)))))}/></label>}
+        {mode === "passport" && <p>Check the required dimensions for your application before exporting.</p>}
+        <button className="primary-action" disabled={!file || busy} onClick={processImage}>{busy ? "Processing..." : "Download image"}</button>
+        {message && <p role="status">{message}</p>}
+      </section>
+    </div>
+  </main>;
 }

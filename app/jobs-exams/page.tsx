@@ -1,10 +1,9 @@
 "use client";
-import { Input } from "@/components/u/ui/input";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
-import { useState , useCallback} from "react";
+import { useState} from "react";
 
 type JobExam = {
   id: string;
@@ -104,31 +103,13 @@ const jobExams: JobExam[] = [
 ];
 
 export default function JobsExamsPage() {
-  const [filters, setFilters] = useState<{
-    organization?: string;
-    position?: string;
-    verifiedOnly?: boolean;
-  }>({});
-
   const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredJobs = jobExams.filter((job) => {
-    const matchesSearch =
-      job.organization.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.position.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesFilters =
-      (!filters.organization || job.organization.toLowerCase().includes(filters.organization.toLowerCase())) &&
-      (!filters.position || job.position.toLowerCase().includes(filters.position.toLowerCase())) &&
-      (!filters.verifiedOnly || job.verified);
-
-    return matchesSearch && matchesFilters;
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const filteredJobs = jobExams.filter(item => {
+    const term = searchQuery.trim().toLowerCase();
+    return [item.organization, item.position].join(" ").toLowerCase().includes(term) && (!verifiedOnly || item.verified);
   });
-
-  const handleReset = useCallback(() => {
-    setFilters({});
-    setSearchQuery("");
-  }, []);
+  const handleReset = () => { setSearchQuery(""); setVerifiedOnly(false); };
 
   return (
     <main className="py-8">
@@ -140,72 +121,14 @@ export default function JobsExamsPage() {
           Public listings for government jobs, entrance examinations, and recruitment notifications.
         </p>
 
-        {/* Filters Section */}
-        <Card className="mb-8 p-6">
-          <h3 className="font-medium mb-4">Filter Jobs & Exams</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Organization</label>
-              <select
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onChange={(e) => setFilters({ ...filters, organization: e.target.value })}
-              >
-                <option value="">All organizations</option>
-                <option value="UPSC">Union Public Service Commission</option>
-                <option value="SSC">Staff Selection Commission</option>
-                <option value="IBPS">Institute of Banking Personnel Selection</option>
-                <option value="State PSC">State Public Service Commission</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Position</label>
-              <select
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                onChange={(e) => setFilters({ ...filters, position: e.target.value })}
-              >
-                <option value="">All positions</option>
-                <option value="deputy collector">Deputy Collector</option>
-                <option value="probationary officer">Probationary Officer</option>
-                <option value="assistant section officer">Assistant Section Officer</option>
-                <option value="combined graduate">Combined Graduate Level</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Verified Only</label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={filters.verifiedOnly}
-                  onChange={(e) => setFilters({ ...filters, verifiedOnly: e.target.checked })}
-                  className="rounded border border-current p-1"
-                />
-                Show only verified listings
-              </label>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 mt-6">
-            <div>
-              <label className="text-sm text-muted-foreground mb-2">Search</label>
-              <Input
-                placeholder="Search jobs/exams..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-md border border-border px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              />
-            </div>
-            <div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleReset}
-              >
-                Reset Filters
-              </Button>
-            </div>
-          </div>
-        </Card>
-
+        <section className="ui-card listing-filters" aria-label="Filter jobs and exams">
+          <label className="field-label">Search jobs and exams
+            <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Position or organization"/>
+          </label>
+          <label className="check-label"><input type="checkbox" checked={verifiedOnly} onChange={e => setVerifiedOnly(e.target.checked)}/> Previously verified only</label>
+          <Button variant="outline" onClick={handleReset}>Reset filters</Button>
+        </section>
+        <p className="listing-note">Listings are dated reference entries. Confirm availability with the official source.</p>
         {/* Job/Exam Listings */}
         <div>
           {filteredJobs.length === 0 && (

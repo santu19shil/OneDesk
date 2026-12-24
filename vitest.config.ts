@@ -1,19 +1,19 @@
 import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
-import path from "path";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
-  plugins: [react()],
+  esbuild: { jsx: "automatic" },
   test: {
     globals: true,
+    include: ["tests/unit/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    exclude: ["**/e2e/**"],
+    exclude: ["**/node_modules/**", "**/.next/**", "**/e2e/**"],
     css: true,
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./app"),
+      "@": fileURLToPath(new URL("./app", import.meta.url)),
     },
   },
 })

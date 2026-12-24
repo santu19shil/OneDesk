@@ -35,9 +35,9 @@ type RAGJobExam = {
 };
 
 type RAGKnowledgeBase = {
-  scholarships: any[];
+  scholarships: unknown[];
   jobExams: RAGJobExam[];
-  sources: any[];
+  sources: unknown[];
 };
 
 // ==========================================
@@ -99,9 +99,8 @@ const initialRAGState: RAGKnowledgeBase = {
 // ==========================================
 
 const retrieveJobExamInfo = async (query: string) => {
-  // In production: fetch from official APIs, parse notifications
-  // For now return initial state with retrieval status
-  return initialRAGState.jobExams;
+  const term = query.trim().toLowerCase();
+  return initialRAGState.jobExams.filter(item => [item.position, item.organization, item.eligibility].join(" ").toLowerCase().includes(term));
 };
 
 // ==========================================
@@ -109,7 +108,6 @@ const retrieveJobExamInfo = async (query: string) => {
 // ==========================================
 
 export default function RAGJobsExamsPage() {
-  const [ragState, setRagState] = useState<RAGKnowledgeBase>(initialRAGState);
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<RAGJobExam[]>([]);
   const [isRetrieving, setIsRetrieving] = useState(false);
@@ -122,22 +120,22 @@ export default function RAGJobsExamsPage() {
     try {
       const jobs = await retrieveJobExamInfo(searchTerm);
       setSearchResults(jobs);
-    } catch (err) {
+    } catch {
       setError("Failed to retrieve job/exam information");
       setSearchResults([]);
     } finally {
       setIsRetrieving(false);
     }
-  }, [retrieveJobExamInfo]);
+  }, []);
 
   return (
     <main className="py-8">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-3xl font-bold tracking-tight mb-6">
-          Government Jobs & Exams with RAG
+          Exam & Jobs Search
         </h1>
         <p className="text-muted-foreground mb-8">
-          Search job and exam listings with retrieval-augmented grounding in official sources.
+          Search locally indexed listings. Check the official source for current details.
         </p>
 
         {/* Search Interface */}
@@ -164,11 +162,11 @@ export default function RAGJobsExamsPage() {
           </div>
 
           {isRetrieving && (
-            <p className="text-sm text-muted-foreground mt-2">Retrieving information from official sources…</p>
+            <p className="text-sm text-muted-foreground mt-2">Searching indexed listings…</p>
           )}
 
           {error && (
-            <p className="text-sm text-destructive mt-2">An error occurred during retrieval.</p>
+            <p className="text-sm text-destructive mt-2">Search could not be completed. Please try again.</p>
           )}
         </Card>
 
@@ -191,7 +189,7 @@ export default function RAGJobsExamsPage() {
         <div>
           {searchResults.length === 0 && !isRetrieving && (
             <p className="text-muted-foreground mb-4">
-              Enter a search term above to retrieve job/exam information from official sources.
+              Enter a search term above to search the indexed listings.
             </p>
           )}
 
@@ -251,7 +249,7 @@ export default function RAGJobsExamsPage() {
                         rel="noopener noreferrer"
                         className="text-primary hover:text-primary/90 transition-colors flex items-center gap-1"
                       >
-                        Apply Now
+                        Official website
                         <svg className="w-3 h-3" viewBox="0 0 24 24">
                           <path d="M9 18l6-6-6-6m5 3h3v3h-3zm-5-9h3v3h-3zm3.5 2.5l3.2-3.2L15 6.5l-3.3 3.3L5.5 1.8z" />
                         </svg>
@@ -274,7 +272,7 @@ export default function RAGJobsExamsPage() {
                     {" "}
                     <strong>Freshness:</strong> {job.freshness}
                     {" "}
-                    <strong>Retrieval:</strong> {job.retrievalStatus}
+
                   </div>
                 </Card>
               ))}
