@@ -1,11 +1,11 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { QRButton } from "@/components/qr-dialog";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
 import { useState, useCallback, useEffect } from "react";
-import QRCode from "qrcode";
+import { ExamAge } from "@/components/exam-age";
 
 // Calculator Types
 type CalculatorType =
@@ -164,48 +164,6 @@ const textToolData: Record<TextToolType, {
   },
 };
 
-// QR Generator Types
-type QRType = "url" | "text" | "contact" | "wifi";
-
-const qrData: Record<QRType, {
-  title: string;
-  fields: { label: string; value: string }[];
-  placeholder: string;
-}> = {
-  url: {
-    title: "URL QR Code Generator",
-    fields: [
-      { label: "URL", value: "https://" },
-    ],
-    placeholder: "Enter URL (e.g., https://example.com)",
-  },
-  text: {
-    title: "Text QR Code Generator",
-    fields: [
-      { label: "Text", value: "Hello World" },
-    ],
-    placeholder: "Enter text to encode",
-  },
-  contact: {
-    title: "Contact QR Code Generator",
-    fields: [
-      { label: "Name", value: "Your Name" },
-      { label: "Phone", value: "+91 98765 43210" },
-      { label: "Email", value: "email@example.com" },
-    ],
-    placeholder: "Enter contact details",
-  },
-  wifi: {
-    title: "Wi-Fi QR Code Generator",
-    fields: [
-      { label: "SSID", value: "MyNetwork" },
-      { label: "Password", value: "password123" },
-      { label: "Encryption", value: "WPA" },
-    ],
-    placeholder: "Enter Wi-Fi details",
-  },
-};
-
 export default function CalculatorsPage() {
   const [activeCalculator, setActiveCalculator] = useState<CalculatorType>("percentage");
   const [calcValues, setCalcValues] = useState<Record<string, number>>({
@@ -234,8 +192,6 @@ export default function CalculatorsPage() {
   });
   const [result, setResult] = useState<number | string>("0");
   const [error, setError] = useState<string | null>(null);
-  const [activeQRType, setActiveQRType] = useState<QRType>("url");
-  const [qrText, setQrText] = useState("");
   const [dates, setDates] = useState({ start: "", end: "" });
   // Resolve URL defaults after hydration so the static page remains stable.
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -288,27 +244,6 @@ export default function CalculatorsPage() {
     });
   }, [calcValues]);
 
-  const generateQR = useCallback(async () => {
-    if (!qrText.trim()) {
-      alert("Please enter text to generate QR code.");
-      return;
-    }
-    try {
-      const svg = await QRCode.toString(qrText, { type: "svg" });
-      // Create a downloadable SVG
-      const blob = new Blob([svg], { type: "image/svg+xml" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "qr-code.svg";
-      link.click();
-      URL.revokeObjectURL(url);
-      setResult("QR code generated and downloaded.");
-    } catch {
-      setResult("Failed to generate QR code.");
-    }
-  }, [qrText]);
-
   return (
     <main className="py-8">
       <div className="max-w-7xl mx-auto">
@@ -319,6 +254,7 @@ export default function CalculatorsPage() {
           Calculators, text utilities, and QR code generator — all processing happens
           in your browser.
         </p>
+        <a className="table-link" href="#exam-age">Exam Age Eligibility</a>
 
         {/* Calculator Selection */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-6">
@@ -388,101 +324,10 @@ export default function CalculatorsPage() {
           </Card>
         )}
 
+        <ExamAge/>
         <TextUtilities/>
 
-        {/* QR Code Generator Section */}
-        <Card className="mb-8">
-          <div className="p-5">
-            <h3 className="font-medium mb-3">QR Code Generator</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Generate QR codes for URLs, text, contact information, or Wi-Fi networks
-            </p>
-
-            <p className="text-sm text-muted-foreground mb-4">
-              Select the type of QR code you want to generate:
-            </p>
-
-            <div className="grid grid-cols-2 gap-2 mb-4">
-              <button
-                type="button"
-                className={cn(
-                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                  activeQRType === "url" && "bg-primary text-primary-foreground",
-                  activeQRType === "text" && "bg-primary text-primary-foreground",
-                  activeQRType === "contact" && "bg-primary text-primary-foreground",
-                  activeQRType === "wifi" && "bg-primary text-primary-foreground",
-                  "hover:bg-primary/10 hover:text-primary",
-                  "disabled:opacity-50 disabled:pointer-events-none"
-                )}
-                onClick={() => setActiveQRType("url")}
-                aria-label="URL QR Code"
-              >
-                URL
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                  activeQRType === "text" && "bg-primary text-primary-foreground",
-                  "hover:bg-primary/10 hover:text-primary",
-                  "disabled:opacity-50 disabled:pointer-events-none"
-                )}
-                onClick={() => setActiveQRType("text")}
-                aria-label="Text QR Code"
-              >
-                Text
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                  activeQRType === "contact" && "bg-primary text-primary-foreground",
-                  "hover:bg-primary/10 hover:text-primary",
-                  "disabled:opacity-50 disabled:pointer-events-none"
-                )}
-                onClick={() => setActiveQRType("contact")}
-                aria-label="Contact QR Code"
-              >
-                Contact
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  "flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                  activeQRType === "wifi" && "bg-primary text-primary-foreground",
-                  "hover:bg-primary/10 hover:text-primary",
-                  "disabled:opacity-50 disabled:pointer-events-none"
-                )}
-                onClick={() => setActiveQRType("wifi")}
-                aria-label="Wi-Fi QR Code"
-              >
-                Wi-Fi
-              </button>
-            </div>
-
-            <Input
-              type="text"
-              value={qrText}
-              onChange={(e) => setQrText(e.target.value)}
-              placeholder={qrData[activeQRType].placeholder}
-              className="w-full rounded-md border border-border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 mb-3"
-              aria-label="Enter content for QR code"
-            />
-
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={generateQR}
-              disabled={!qrText.trim()}
-            >
-              Generate QR Code
-            </Button>
-
-            {result && (
-              <p className="text-xs text-muted-foreground mt-2">{result}</p>
-            )}
-          </div>
-        </Card>
+        <section className="work-panel"><h2>QR Code Generator</h2><QRButton/></section>
       </div>
     </main>
   );

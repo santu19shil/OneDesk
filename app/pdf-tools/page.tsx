@@ -5,10 +5,13 @@ import { PDFDocument, degrees, rgb } from "pdf-lib";
 import { parsePages } from "@/lib/pdf-pages";
 import { downloadBlob } from "@/lib/download";
 import { useIntake } from "@/components/intake";
+import { SizeTarget } from "@/components/size-target";
+import { compressPdf } from "@/lib/compress-pdf";
+import { formatBytes, targetBytes, type SizeUnit } from "@/lib/file-size";
 
 const operations = [
   ["merge", "Merge PDF"], ["split", "Split PDF"], ["rotate", "Rotate PDF"],
-  ["compress", "Compress PDF"], ["extract", "Extract pages"], ["delete", "Delete pages"],
+  ["compress", "Compress to Exact Size"], ["extract", "Extract pages"], ["delete", "Delete pages"],
   ["number", "Page numbers"], ["watermark", "Watermark"], ["metadata", "Edit metadata"],
   ["image", "Images to PDF"],
 ] as const;
@@ -24,6 +27,9 @@ export default function PdfToolsPage() {
   const [rotation, setRotation] = useState("90");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [target, setTarget] = useState("200");
+  const [unit, setUnit] = useState<SizeUnit>("KB");
+  const [progress, setProgress] = useState(0);
   useEffect(() => {
     if (incomingFile && /\.pdf$/i.test(incomingFile.name)) {
       // Adopt the local file supplied by the portal.
@@ -38,6 +44,8 @@ export default function PdfToolsPage() {
     const value = new URLSearchParams(window.location.search).get("tool");
     const found = operations.find(([id]) => id === value);
     if (found) setOperation(found[0]);
+    const target = new URLSearchParams(window.location.search).get("target");
+    if (target) setTarget(target);
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
   function selectOperation(next: Operation) {
@@ -54,6 +62,15 @@ export default function PdfToolsPage() {
     if (!files.length || busy) return;
     setBusy(true); setMessage("");
     try {
+      if (operation === "compress") {
+        setProgress(0);
+        const limit = targetBytes(target, unit);
+        const output = await compressPdf(files[0], limit, setProgress);
+        if (output.size > limit) throw new Error("Unable to meet the target.");
+        downloadBlob(output, "compressed.pdf");
+        setMessage("Original: " + formatBytes(files[0].size) + " → Output: " + formatBytes(output.size) + " (Target: " + target + " " + unit + ")");
+        return;
+      }
       let output: PDFDocument;
       if (operation === "merge") {
         if (files.length < 2) throw new Error("Select at least two PDFs to merge.");
@@ -103,7 +120,10 @@ export default function PdfToolsPage() {
       const bytes = await output.save();
       downloadBlob(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }), operation + ".pdf");
       setMessage("Your PDF is ready.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to process this file."); }
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Unable to process this file.";
+      setMessage(/encrypt|password/i.test(detail) ? "This PDF is password-protected. Use an unlocked copy." : detail);
+    }
     finally { setBusy(false); }
   }
   return <main>
@@ -124,11 +144,13 @@ export default function PdfToolsPage() {
         </select></label>}
         {(operation === "watermark" || operation === "metadata") && <label className="field-label">{operation === "watermark" ? "Watermark text" : "Document title"}
           <input value={text} onChange={e => setText(e.target.value)}/></label>}
-        {operation === "compress" && <p>Rewrites the PDF with compressed object streams. File size may vary.</p>}
+        {operation === "compress" && <><SizeTarget value={target} unit={unit} onValue={setTarget} onUnit={setUnit}/>
+          <p>When needed, compression renders pages as images. Selectable text, links and forms may be lost. Supports up to 40 pages.</p></>}
         <button className="primary-action" disabled={busy || !files.length || (operation === "merge" && files.length < 2)} onClick={process}>
           {busy ? "Processing..." : "Process PDF"}
         </button>
-        {message && <p role="status">{message}</p>}
+        {busy && operation === "compress" && <progress value={progress} max="100" aria-label="Compression progress"/>}
+        {message && <p role="status" className={operation === "compress" ? "metrics" : undefined}>{message}</p>}
       </section>
     </div>
   </main>;

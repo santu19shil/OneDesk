@@ -1,4 +1,4 @@
-import { Files, Image, GraduationCap, BriefcaseBusiness, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays } from "lucide-react";
+import { Files, Image, GraduationCap, BriefcaseBusiness, Calculator, FilePenLine, ListTodo, FilePlus, ScanFace, PenLine, CalendarDays, QrCode } from "lucide-react";
 
 export const groups = ["Document, PDF & Image Processing", "Education, Scholarships & Recruitment Portals", "Calculators & Workspace Utilities"] as const;
 
@@ -10,6 +10,7 @@ export const tools = [
   { code: "UTIL-05", href: "/jobs-exams", title: "Exam & Job Search", description: "Browse government jobs and exam listings.", formats: ["WEB"], group: groups[1], icon: BriefcaseBusiness, keywords: "jobs exams recruitment" },
   { code: "UTIL-06", href: "/calculators", title: "Calculators", description: "Calculate age, percentages, dates and more.", formats: ["NUM"], group: groups[2], icon: Calculator, keywords: "age percentage emi date qr text" },
   { code: "UTIL-07", href: "/productivity", title: "Productivity", description: "Plan tasks, habits and focus time.", formats: ["LOCAL"], group: groups[2], icon: ListTodo, keywords: "tasks planner timer habits notes" },
+  { code: "UTIL-08", href: "/qr", title: "QR Code Generator", description: "Create downloadable website, text and payment codes.", formats: ["PNG", "SVG"], group: groups[2], icon: QrCode, keywords: "qr upi barcode" },
 ] as const;
 
 export const quickActions = [

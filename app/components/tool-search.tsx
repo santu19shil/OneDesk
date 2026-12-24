@@ -16,7 +16,7 @@ export function ToolSearch({ onNavigate, compact = false }: { onNavigate?: () =>
   return <div className="tool-search">
     <div className="search-field">
       <Search aria-hidden="true"/>
-      <input aria-label="Search tools" placeholder={compact ? "Search utilities" : "Search tools, e.g. PDF or signature"}
+      <input aria-label="Search tools" placeholder={compact ? "Search tools" : "Search tools, e.g. PDF or signature"}
         role="combobox" aria-expanded={Boolean(query.trim())} aria-controls={listId}
         aria-autocomplete="list" aria-activedescendant={query.trim() && results[active] ? id + "-option-" + active : undefined}
         value={query} onChange={event => { setQuery(event.target.value); setActive(0); }}
