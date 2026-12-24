@@ -12,6 +12,7 @@ import { notify, recordProcessed } from "@/lib/feedback";
 import { useUniversalPrint } from "@/components/universal-print";
 import { WorkspaceLinks } from "@/components/workspace-links";
 import { validateLocalFile } from "@/lib/file-validation";
+import { validIntegerDraft } from "@/lib/number-draft";
 
 const modes = [
   ["passport", "Passport photo"], ["signature", "Signature resizer"],
@@ -167,7 +168,10 @@ function PhotoSignatureWorkspace() {
         blob = await compressImage(canvas, "image/" + (format === "webp" ? "webp" : "jpeg"), limit, setProgress,
           presetMinimum ? { minBytes: presetMinimum, preserveDimensions: true } : undefined);
         if (blob.size > limit) throw new Error("Unable to meet the target.");
-      } else blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/" + format, Number(quality) / 100));
+      } else {
+        if (format !== "png" && !validIntegerDraft(quality, 1, 100)) throw new Error("Enter a quality from 1 to 100.");
+        blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/" + format, Number(quality) / 100));
+      }
       if (!blob) throw new Error("Image export failed.");
       if (!compress && blob.type !== "image/" + format) throw new Error("This output format is unavailable in your browser.");
       const extension = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
@@ -223,7 +227,7 @@ function PhotoSignatureWorkspace() {
         {(mode === "passport" || mode === "signature") && <label className="check-label"><input type="checkbox" checked={limitEnabled} onChange={e => setLimitEnabled(e.target.checked)}/> Limit output size</label>}
         {sizeLimited && <SizeTarget value={target} unit={unit} onValue={setTarget} onUnit={setUnit}/>}
         {mode !== "compress" && format !== "png" && <label className="field-label">Quality (%)<input type="number" min="1" max="100" value={quality}
-          onChange={e => setQuality(String(Math.min(100, Math.max(1, Number(e.target.value)))))}/></label>}
+          onChange={e => setQuality(e.target.value)}/></label>}
         {(mode === "passport" || mode === "signature") && <p>Starting presets are editable. Check the current application notice for required dimensions and file size.</p>}
         <button className="primary-action" disabled={!file || busy} onClick={() => processImage()}>{busy ? "Processing..." : "Download image"}</button>
         <label className="field-label">Print width (mm, height follows image aspect ratio)<input type="number" min="5" max="1000" value={printWidth} onChange={e => setPrintWidth(e.target.value)}/></label>

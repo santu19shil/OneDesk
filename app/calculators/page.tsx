@@ -176,29 +176,13 @@ export default function CalculatorsPage() {
 function CalculatorsWorkspace() {
   const workspaceParams = useWorkspaceParams();
   const [activeCalculator, setActiveCalculator] = useState<CalculatorType>("percentage");
-  const [calcValues, setCalcValues] = useState<Record<string, number | string>>({
-    "percentage-part": 0,
-    "percentage-whole": 100,
-    "age-birth-year": 2000,
-    "age-current-year": new Date().getFullYear(),
-    "date-diff-start": 0,
-    "date-diff-end": 0,
-    "discount-original-price": 1000,
-    "discount-discount-percent": 20,
-    "gst-original-price": 1000,
-    "gst-gst-rate": 18,
-    "emi-loan-amount": 500000,
-    "emi-interest-rate": 8,
-    "emi-tenure": 60,
-    "salary-basic": 30000,
-    "salary-hra-percent": 20,
-    "salary-da-percent": 10,
-    "cgpa-subject1": 8,
-    "cgpa-subject2": 7,
-    "cgpa-subject3": 9,
-    "unit-converter-value": 1,
-    "unit-converter-from": 1,
-    "unit-converter-to": 2,
+  const [calcValues, setCalcValues] = useState<Record<string, number | string>>(() => {
+    const defaults: Record<string, number | string> = {};
+    for (const [name, calculator] of Object.entries(calculatorData)) {
+      for (const field of calculator.fields) defaults[name + "-" + field.label.toLowerCase().replace(/\s+/g, "-")] = field.value;
+    }
+    defaults["percentage-part"] = "";
+    return defaults;
   });
   const [result, setResult] = useState<number | string>("");
   const [error, setError] = useState<string | null>(null);
@@ -305,6 +289,7 @@ function CalculatorsWorkspace() {
                 <Input
                   id={"calc-field-" + idx}
                   type="number"
+                  placeholder="Enter value"
                   min="0"
                   step="any"
                   name={activeCalculator + "-" + field.label.toLowerCase().replace(/\s+/g, "-")}

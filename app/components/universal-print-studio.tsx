@@ -5,6 +5,7 @@ import type { RenderTask } from "pdfjs-dist";
 import { canvasBlob } from "@/lib/file-size";
 import { downloadBlob } from "@/lib/download";
 import { paperMm } from "@/lib/print-workflows";
+import { numberDraft } from "@/lib/number-draft";
 import { defaultPrintSettings, loadPrintSession, printPdf, printPlan, renderPrintSheet, type PrintInput, type PrintSession, type PrintSettings } from "@/lib/universal-print";
 
 const noInputs: PrintInput[] = [];
@@ -40,6 +41,7 @@ async function nativePrint(session: PrintSession, settings: PrintSettings, dpi: 
 export default function UniversalPrintStudio({ inputs = noInputs, initial }: { inputs?: PrintInput[]; initial?: Partial<PrintSettings> }) {
   const [files, setFiles] = useState<PrintInput[]>(inputs);
   const [settings, setSettings] = useState<PrintSettings>({ ...defaultPrintSettings, ...initial });
+  const [numberDrafts, setNumberDrafts] = useState<Partial<Record<"customW" | "customH" | "copies" | "percent" | "marginMm", string>>>({});
   const [session, setSession] = useState<PrintSession | null>(null), [loading, setLoading] = useState(false);
   const [working, setWorking] = useState(false), [notice, setNotice] = useState("");
   const [sheet, setSheet] = useState(0), [dpi, setDpi] = useState(300), [previewValid, setPreviewValid] = useState(false);
@@ -60,6 +62,10 @@ export default function UniversalPrintStudio({ inputs = noInputs, initial }: { i
   useEffect(() => () => { generation.current++; }, []);
   function change<K extends keyof PrintSettings>(key: K, value: PrintSettings[K]) {
     setSettings(s => ({ ...s, [key]: value })); setSheet(0); setPreviewValid(false); setNotice("");
+  }
+  function editNumber(key: keyof typeof numberDrafts, value: string) {
+    setNumberDrafts(previous => ({ ...previous, [key]: value }));
+    change(key, numberDraft(value));
   }
   const plan = useMemo(() => {
     try { return session ? { value: printPlan(session.pages, settings), error: "" } : { value: null, error: "" }; }
@@ -103,8 +109,8 @@ export default function UniversalPrintStudio({ inputs = noInputs, initial }: { i
         <label className="field-label">Orientation<select disabled={settings.booklet} value={settings.orientation} onChange={e => change("orientation", e.target.value as PrintSettings["orientation"])}>
           <option>Portrait</option><option>Landscape</option></select></label>
         {settings.paper === "Custom" && <>{(["customW", "customH"] as const).map(k => <label className="field-label" key={k}>{k === "customW" ? "Width (mm)" : "Height (mm)"}
-          <input type="number" min="20" max="1000" value={settings[k]} onChange={e => change(k, Number(e.target.value))}/></label>)}</>}
-        <label className="field-label">Copies<input type="number" min="1" max="50" value={settings.copies} onChange={e => change("copies", Number(e.target.value))}/></label>
+          <input type="number" min="20" max="1000" step="any" value={numberDrafts[k] ?? settings[k]} onChange={e => editNumber(k, e.target.value)}/></label>)}</>}
+        <label className="field-label">Copies<input type="number" min="1" max="50" value={numberDrafts.copies ?? settings.copies} onChange={e => editNumber("copies", e.target.value)}/></label>
         <label className="field-label">Color<select value={settings.color} onChange={e => change("color", e.target.value as PrintSettings["color"])}><option>Color</option><option>Black &amp; White</option></select></label>
         <label className="field-label">Page range<input value={settings.range} placeholder="All, or 1, 3-5" onChange={e => change("range", e.target.value)}/></label>
         <label className="field-label">Pages per sheet<select disabled={settings.booklet} value={settings.perSheet} onChange={e => change("perSheet", Number(e.target.value))}>
@@ -116,10 +122,10 @@ export default function UniversalPrintStudio({ inputs = noInputs, initial }: { i
         }}/> Booklet imposition</label>
         <label className="field-label">Scaling<select value={settings.scale} onChange={e => change("scale", e.target.value as PrintSettings["scale"])}>
           {["Actual size", "Fit", "Shrink", "Custom"].map(v => <option key={v}>{v}</option>)}</select></label>
-        {settings.scale === "Custom" && <label className="field-label">Scale (%)<input type="number" min="10" max="200" value={settings.percent} onChange={e => change("percent", Number(e.target.value))}/></label>}
+        {settings.scale === "Custom" && <label className="field-label">Scale (%)<input type="number" min="10" max="200" step="any" value={numberDrafts.percent ?? settings.percent} onChange={e => editNumber("percent", e.target.value)}/></label>}
         <label className="field-label">Margins<select value={settings.margins} onChange={e => change("margins", e.target.value as PrintSettings["margins"])}>
           {["Default", "None", "Minimum", "Custom"].map(v => <option key={v}>{v}</option>)}</select></label>
-        {settings.margins === "Custom" && <label className="field-label">Margin (mm)<input type="number" min="0" value={settings.marginMm} onChange={e => change("marginMm", Number(e.target.value))}/></label>}
+        {settings.margins === "Custom" && <label className="field-label">Margin (mm)<input type="number" min="0" step="any" value={numberDrafts.marginMm ?? settings.marginMm} onChange={e => editNumber("marginMm", e.target.value)}/></label>}
         <label className="field-label">Collation<select disabled={settings.booklet} value={String(settings.collated)} onChange={e => change("collated", e.target.value === "true")}>
           <option value="true">Collated</option><option value="false">Uncollated</option></select></label>
         <label className="field-label">Output resolution<select value={dpi} onChange={e => setDpi(Number(e.target.value))}>

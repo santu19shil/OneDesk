@@ -11,7 +11,7 @@ import { PrintStudioButton } from "./universal-print";
 type Rate = { sell: string; cost: string };
 type Pricing = { bw: Rate; color: Rate; paperCost: string; paperCharge: string };
 type Paper = "A4" | "A3" | "A5" | "Letter" | "Legal" | "Custom";
-const emptyPricing = (): Pricing => ({ bw: { sell: "", cost: "" }, color: { sell: "", cost: "" }, paperCost: "0", paperCharge: "0" });
+const emptyPricing = (): Pricing => ({ bw: { sell: "", cost: "" }, color: { sell: "", cost: "" }, paperCost: "", paperCharge: "" });
 const papers: Paper[] = ["A4", "A3", "A5", "Letter", "Legal", "Custom"];
 type Saved = { name: string; paper: Paper; pricing: Pricing; customW: string; customH: string };
 const storageKey = "onedesk.print-prices.v1";
@@ -38,7 +38,7 @@ export default function PrintJob() {
   const [pages, setPages] = useState("1"), [copies, setCopies] = useState("1");
   const [paper, setPaper] = useState<Paper>("A4"), [customW, setCustomW] = useState(""), [customH, setCustomH] = useState("");
   const [color, setColor] = useState<"bw" | "color">("bw"), [duplex, setDuplex] = useState(false);
-  const [prices, setPrices] = useState<Record<string, Pricing>>({}), [extras, setExtras] = useState("0"), [extraCost, setExtraCost] = useState("0"), [discount, setDiscount] = useState("0");
+  const [prices, setPrices] = useState<Record<string, Pricing>>({}), [extras, setExtras] = useState(""), [extraCost, setExtraCost] = useState(""), [discount, setDiscount] = useState("");
   const [saved, setSaved] = useState<Saved[]>([]), [presetName, setPresetName] = useState(""), [notice, setNotice] = useState("");
   const billRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -52,7 +52,8 @@ export default function PrintJob() {
   const key = paper === "Custom" ? "Custom:" + customW + "×" + customH : paper;
   const pricing = prices[key] ?? emptyPricing(), rate = pricing[color];
   function changePrice(patch: Partial<Pricing>) { setPrices(p => ({ ...p, [key]: { ...(p[key] ?? emptyPricing()), ...patch } })); }
-  const input: BillInput = { pages, copies, duplex, rate: rate.sell, unitCost: rate.cost || "0", paperCost: pricing.paperCost, paperCharge: pricing.paperCharge, extras, extraCost, discount };
+  const input: BillInput = { pages, copies, duplex, rate: rate.sell, unitCost: rate.cost || "0", paperCost: pricing.paperCost || "0",
+    paperCharge: pricing.paperCharge || "0", extras: extras || "0", extraCost: extraCost || "0", discount: discount || "0" };
   const result = useMemo(() => {
     try {
       if (paper === "Custom" && (![customW, customH].every(v => Number.isFinite(Number(v)) && Number(v) > 0))) throw new Error("Enter custom paper dimensions in mm.");
@@ -64,7 +65,7 @@ export default function PrintJob() {
   const bill = result.bill;
   function reset() {
     setPages("1"); setCopies("1"); setPaper("A4"); setCustomW(""); setCustomH(""); setColor("bw"); setDuplex(false);
-    setPrices({}); setExtras("0"); setExtraCost("0"); setDiscount("0"); setNotice("Calculator cleared.");
+    setPrices({}); setExtras(""); setExtraCost(""); setDiscount(""); setNotice("Calculator cleared.");
   }
   function savePreset() {
     if (!presetName.trim() || (paper === "Custom" && (!Number(customW) || !Number(customH)))) { setNotice("Enter a preset name and valid paper dimensions."); return; }
@@ -91,7 +92,7 @@ export default function PrintJob() {
     } catch { setNotice("Unable to create the bill PDF."); }
   }
   const field = (label: string, value: string, set: (v: string) => void, step = "0.01") =>
-    <label className="field-label">{label}<input className="mono" type="number" min={step === "1" ? "1" : "0"} step={step} value={value} onChange={e => set(e.target.value)}/></label>;
+    <label className="field-label">{label}<input className="mono" type="number" min={step === "1" ? "1" : "0"} step={step} placeholder={step === "1" ? "Enter count" : "0.00"} value={value} onChange={e => set(e.target.value)}/></label>;
   return <ToolFrame className="studio-tool">
     <ToolTitle>Print Job Calculator</ToolTitle><p>Estimate a customer bill and paper usage. Enter your own shop rates.</p>
     <WorkspaceLinks group="billing" current="Print Job Calculator"/>

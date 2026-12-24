@@ -6,6 +6,7 @@ import { PDFDocument, PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup } fr
 import { comparePdfs, openPdf, pdfCanvas, pdfImages, redactPdf, reorderPdf, type Redaction } from "@/lib/pdf-workbench";
 import { zipPhotos } from "@/lib/photo-workflows";
 import { downloadBlob } from "@/lib/download";
+import { numberDraft, validIntegerDraft } from "@/lib/number-draft";
 
 const modes = ["Preview", "Reorder", "PDF to images", "Fill form", "Signature", "Headers & footers", "Compare", "Redact", "OCR"] as const;
 type Mode = typeof modes[number];
@@ -46,6 +47,8 @@ function PdfPreview({ file, page, onPageCount, marks = [], onMark }: {
 export default function PdfAdvanced({ selected }: { selected: File[] }) {
   const [mode, setMode] = useState<Mode>("Preview"), [files, setFiles] = useState<File[]>([]), [signature, setSignature] = useState<File | null>(null);
   const [page, setPage] = useState(1), [pageCount, setPageCount] = useState(1), [order, setOrder] = useState("");
+  const [pageDraft, setPageDraft] = useState("1");
+  const validPage = validIntegerDraft(pageDraft, 1, pageCount);
   const [header, setHeader] = useState(""), [footer, setFooter] = useState(""), [stamp, setStamp] = useState("");
   const [signatureBox, setSignatureBox] = useState({ x: "5", y: "80", width: "25" });
   const [fields, setFields] = useState<Field[]>([]), [marks, setMarks] = useState<Redaction[]>([]);
@@ -56,7 +59,7 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
   useEffect(() => () => { generation.current++; void worker.current?.terminate(); }, []);
   const file = files[0];
   function choose(next: File[]) {
-    setFiles(next); setPage(1); setPageCount(1); setFields([]); setMarks([]); setOcr(""); setComparison([]); setMessage("");
+    setFiles(next); setPage(1); setPageDraft("1"); setPageCount(1); setFields([]); setMarks([]); setOcr(""); setComparison([]); setMessage("");
     if (mode === "Fill form" && next[0]) {
       setBusy(true);
       // Read only the local form fields.
@@ -74,12 +77,12 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
   }
   function addMark(r: Redaction) { setMarks(v => [...v, r]); }
   function markFromFields() {
-    const [x, y, w, h] = [rect.x, rect.y, rect.w, rect.h].map(v => Number(v) / 100);
+    const [x, y, w, h] = [rect.x, rect.y, rect.w, rect.h].map(v => numberDraft(v) / 100);
     if (![x, y, w, h].every(Number.isFinite) || x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 1 || y + h > 1) { setMessage("Rectangle must be within the page."); return; }
     addMark({ page, x, y, w, h }); setMessage("Redaction added.");
   }
   async function run() {
-    if (!file || busy) return;
+    if (!file || busy || !validPage) return;
     setBusy(true); setMessage("Processing locally…"); const token = generation.current;
     try {
       let output: Blob | null = null, name = "document.pdf";
@@ -98,8 +101,8 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
         } else if (mode === "Signature") {
           if (!signature) throw new Error("Choose a PNG or JPG signature image.");
           const bytes = await signature.arrayBuffer(), image = /\.png$/i.test(signature.name) ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
-          const p = doc.getPage(page - 1), x = Number(signatureBox.x) / 100 * p.getWidth();
-          const top = Number(signatureBox.y) / 100 * p.getHeight(), width = Number(signatureBox.width) / 100 * p.getWidth();
+          const p = doc.getPage(page - 1), x = numberDraft(signatureBox.x) / 100 * p.getWidth();
+          const top = numberDraft(signatureBox.y) / 100 * p.getHeight(), width = numberDraft(signatureBox.width) / 100 * p.getWidth();
           const height = width * image.height / image.width, y = p.getHeight() - top - height;
           if (![x, y, width, height].every(Number.isFinite) || x < 0 || y < 0 || width <= 0 || x + width > p.getWidth()) throw new Error("Signature must fit within the page.");
           p.drawImage(image, { x, y, width, height });
@@ -142,13 +145,15 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
   const isPdf = !!file && /\.pdf$/i.test(file.name);
   return <section className="studio-section"><h3>Advanced PDF workbench</h3>
     <div className="studio-actions" role="group" aria-label="Advanced PDF tools">{modes.map(m => <button key={m} className="plain-button" aria-pressed={mode === m} disabled={busy}
-      onClick={() => { setMode(m); setFiles([]); setPage(1); setPageCount(1); setFields([]); setMarks([]); setMessage(""); setOcr(""); setComparison([]); }}>{m}</button>)}</div>
+      onClick={() => { setMode(m); setFiles([]); setPage(1); setPageDraft("1"); setPageCount(1); setFields([]); setMarks([]); setMessage(""); setOcr(""); setComparison([]); }}>{m}</button>)}</div>
     <label className="field-label">Choose {mode === "OCR" ? "PDF or image" : mode === "Compare" ? "two PDFs" : "PDF"}<input type="file"
       accept={mode === "OCR" ? ".pdf,image/jpeg,image/png,image/webp" : ".pdf,application/pdf"} multiple={mode === "Compare"} disabled={busy}
       onChange={e => { choose(Array.from(e.target.files ?? [])); e.target.value = ""; }}/></label>
     {!!selected.length && <button className="plain-button" disabled={busy} onClick={() => choose(selected)}>Use current files</button>}
     {files.length > 0 && <p>{files.map(f => f.name).join(" · ")}</p>}
-    {isPdf && <label className="field-label">Page<input type="number" min="1" max={pageCount} value={page} onChange={e => setPage(Math.max(1, Math.min(pageCount, Number(e.target.value) || 1)))}/></label>}
+    {isPdf && <label className="field-label">Page<input type="number" min="1" max={pageCount} step="1" value={pageDraft} aria-invalid={!validPage}
+      onChange={e => { const value = e.target.value; setPageDraft(value); if (validIntegerDraft(value, 1, pageCount)) setPage(Number(value)); }}/>
+      {!validPage && <span role="alert">Enter a page from 1 to {pageCount}.</span>}</label>}
     {file && isPdf && (mode === "Preview" || mode === "Redact" || mode === "Signature" || mode === "OCR") &&
       <PdfPreview file={file} page={page} onPageCount={setPageCount} marks={marks} onMark={mode === "Redact" ? addMark : undefined}/>}
     {mode === "Reorder" && <label className="field-label">Complete page order<input value={order} placeholder="3, 1, 2" onChange={e => setOrder(e.target.value)}/></label>}
@@ -165,10 +170,10 @@ export default function PdfAdvanced({ selected }: { selected: File[] }) {
       <label className="field-label" key={label}>{label}<input value={value} maxLength={100} onChange={e => set(e.target.value)}/></label>)}</div>}
     {mode === "Redact" && <><p>Drag across the preview or enter a rectangle as percentages. Export rasterizes every page and removes original text and form data. Review the result carefully.</p>
       <div className="studio-fields">{(["x", "y", "w", "h"] as const).map(k => <label className="field-label" key={k}>{{ x: "Left", y: "Top", w: "Width", h: "Height" }[k]} (%)<input type="number" min="0" max="100" value={rect[k]} onChange={e => setRect(r => ({ ...r, [k]: e.target.value }))}/></label>)}</div>
-      <button className="plain-button" onClick={markFromFields}>Add rectangle</button>
+      <button className="plain-button" disabled={!validPage} onClick={markFromFields}>Add rectangle</button>
       {marks.map((r, i) => <button className="plain-button" key={i} onClick={() => setMarks(v => v.filter((_, n) => n !== i))}>Remove mark {i + 1} · page {r.page}</button>)}</>}
     {mode === "OCR" && <label className="field-label">Language<select value={language} onChange={e => setLanguage(e.target.value as typeof language)}><option value="eng">English</option><option value="hin">Hindi</option></select></label>}
-    {mode !== "Preview" && <button className="primary-action" disabled={!file || busy || (mode === "Redact" && !marks.length) || (mode === "Fill form" && !fields.length)}
+    {mode !== "Preview" && <button className="primary-action" disabled={!file || busy || !validPage || (mode === "Redact" && !marks.length) || (mode === "Fill form" && !fields.length)}
       onClick={run}>{busy ? "Processing…" : mode === "OCR" ? "Recognize selected page" : mode === "Compare" ? "Compare PDFs" : "Export result"}</button>}
     {comparison.length > 0 && <ul>{comparison.map(r => <li key={r.page}>Page {r.page}: {r.changed}% pixels changed</li>)}</ul>}
     {mode === "OCR" && ocr && <><label className="field-label">Recognized text<textarea rows={8} value={ocr} onChange={e => setOcr(e.target.value)}/></label>

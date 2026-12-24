@@ -18,7 +18,7 @@ function paise(value: string) {
 export function ServiceReceipt() {
   const [rates, setRates] = useState<Partial<Record<Service, string>>>({});
   const [lines, setLines] = useState<Line[]>([{ id: 1, service: "Printing", label: "", quantity: "1", rate: "" }]);
-  const [serial, setSerial] = useState(2), [discount, setDiscount] = useState("0"), [extra, setExtra] = useState("0"), [notice, setNotice] = useState("");
+  const [serial, setSerial] = useState(2), [discount, setDiscount] = useState(""), [extra, setExtra] = useState(""), [notice, setNotice] = useState("");
   useEffect(() => {
     try {
       const stored: unknown = JSON.parse(localStorage.getItem(key) || "{}");
@@ -38,7 +38,7 @@ export function ServiceReceipt() {
         if (l.service === "Custom" && !l.label.trim()) throw new Error("Name the custom service.");
         return { label: l.service === "Custom" ? l.label.trim() : l.service, qty, amount: qty * paise(l.rate) };
       });
-      const subtotal = rows.reduce((n, r) => n + r.amount, 0), charges = paise(extra), less = paise(discount);
+      const subtotal = rows.reduce((n, r) => n + r.amount, 0), charges = paise(extra || "0"), less = paise(discount || "0");
       if (less > subtotal + charges) throw new Error("Discount exceeds the receipt total.");
       if (!Number.isSafeInteger(subtotal + charges)) throw new Error("Receipt total is too large.");
       return { rows, subtotal, charges, less, total: subtotal + charges - less, error: "" };
@@ -81,8 +81,8 @@ export function ServiceReceipt() {
       setLines(v => [...v, { id: serial, service: "Printing", label: "", quantity: "1", rate: rates.Printing ?? "" }]); setSerial(n => n + 1);
     }}>Add service</button><button className="plain-button" onClick={save}>Save service rates</button></div>
     <div className="studio-fields">
-      <label className="field-label">Extra charges (INR)<input type="number" min="0" step=".01" value={extra} onChange={e => setExtra(e.target.value)}/></label>
-      <label className="field-label">Discount (INR)<input type="number" min="0" step=".01" value={discount} onChange={e => setDiscount(e.target.value)}/></label>
+      <label className="field-label">Extra charges (INR)<input type="number" min="0" step=".01" placeholder="0.00" value={extra} onChange={e => setExtra(e.target.value)}/></label>
+      <label className="field-label">Discount (INR)<input type="number" min="0" step=".01" placeholder="0.00" value={discount} onChange={e => setDiscount(e.target.value)}/></label>
     </div>
     {result.error ? <p role="alert">{result.error}</p> : <><table className="studio-bill"><tbody>
       {result.rows.map((r, i) => <tr key={i}><th>{r.label} × {r.qty}</th><td className="mono">{money(r.amount)}</td></tr>)}
