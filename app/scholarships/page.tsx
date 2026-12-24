@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState } from "react";
+import { useState , useCallback} from "react";
 
 type Scholarship = {
   id: string;

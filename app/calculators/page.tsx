@@ -1,8 +1,10 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState } from "react";
+import { useState , useCallback} from "react";
 import QRCode from "qrcode";
 
 // Calculator Types
@@ -21,7 +23,7 @@ const calculatorData: Record<CalculatorType, {
   title: string;
   fields: { label: string; value: number }[];
   description: string;
-  calculate: (values: Record<string, number>) => number;
+  calculate: (values: Record<string, number>) => number | string;
 }> = {
   percentage: {
     title: "Percentage Calculator",
@@ -333,7 +335,7 @@ export default function CalculatorsPage() {
 
         {/* Calculator Selection */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-6">
-          Object.keys(calculatorData).map((key) => (
+          {Object.keys(calculatorData).map((key) => (
             <Button
               key={key}
               variant={activeCalculator === key ? "default" : "outline"}
@@ -343,7 +345,7 @@ export default function CalculatorsPage() {
             >
               {calculatorData[key as CalculatorType].title}
             </Button>
-          ))
+          ))}
         </div>
 
         {/* Calculator Form */}
@@ -407,7 +409,7 @@ export default function CalculatorsPage() {
               <textarea
                 className="w-full h-24 rounded-md border border-border px-3 py-2 resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 placeholder={data.title.toLowerCase().replace(/-/g, " ")}
-                onInput={(e) => handleTextToolChange(e.target)}
+                onChange={handleTextToolChange}
                 aria-label={data.title.toLowerCase().replace(/-/g, " ")}
               />
               <div className="mt-3">

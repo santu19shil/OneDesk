@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Input } from "@/components/u/ui/input";
@@ -83,124 +85,49 @@ export default function PhotoSignaturePage() {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  const processImage = useCallback(
-    async (): Promise<Blob | null> => {
-      if (!state.file) return null;
-
+  const processImage = useCallback(async (): Promise<Blob | null> => {
+    if (!state.file) return null;
+    const url = URL.createObjectURL(state.file);
+    try {
       const img = new Image();
-      const url = URL.createObjectURL(state.file);
-
-      img.onload = async () => {
-        URL.revokeObjectURL(url);
-
-        // Apply EXIF orientation
-        let width = img.width;
-        let height = img.height;
-
-        // Simple orientation handling
-        if (width < height) {
-          // portrait - swap
-          [width, height] = [height, width];
-        }
-
-        // Apply rotation
-        const rotatedWidth = state.rotation !== 0 ? height : width;
-        const rotatedHeight = state.rotation !== 0 ? width : height;
-
-        // Set up canvas
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-
-        if (!ctx) {
-          setState({ ...state, error: "Could not get canvas context" });
-          return;
-        }
-
-        // Calculate final dimensions based on tool and preset
-        let finalWidth = rotatedWidth;
-        let finalHeight = rotatedHeight;
-
-        if (state.tool === "resizer") {
-          finalWidth = state.dimensions.width;
-          finalHeight = state.dimensions.height;
-        } else if (state.tool === "crop") {
-          finalWidth = state.crop.width;
-          finalHeight = state.crop.height;
-        } else if (state.tool === "compress") {
-          finalWidth = width;
-          finalHeight = height;
-        }
-
-        // Set canvas size
-        canvas.width = finalWidth;
-        canvas.height = finalHeight;
-
-        // Draw image with orientation correction
-        if (state.rotation === 90) {
-          ctx?.rotate((90 * Math.PI) / 180);
-          ctx?.drawImage(img, 0, -height);
-        } else if (rotation === -90) {
-          ctx?.rotate((-90 * Math.PI) / 180);
-          ctx?.drawImage(img, -width, 0);
-        } else if (rotation === 180) {
-          ctx?.rotate((180 * Math.PI) / 180);
-          ctx?.drawImage(img, -width, -height);
-        } else {
-          ctx?.drawImage(img, 0, 0, finalWidth, finalHeight);
-        }
-
-        // Export based on tool
-        let blob: Blob | null = null;
-
-        if (state.tool === "compress" || state.tool === "resizer") {
-          const format = state.preset?.fileFormat === "jpg" || state.preset?.fileFormat === "jpeg"
-            ? "image/jpeg"
-            : state.preset?.fileFormat === "png"
-              ? "image/png"
-              : "image/jpeg";
-          const quality = state.preset?.quality !== undefined
-            ? state.preset.quality / 100
-            : state.quality;
-
-          blob = await new Promise<Blob>((resolve) => {
-            canvas.toBlob(
-              (b) => resolve(b),
-              format,
-              quality
-            );
-          });
-        } else if (state.tool === "pdf") {
-          // Convert to PDF using pdf-lib
-          // This would need pdf-lib integration
-          blob = null;
-        } else {
-          // Default: PNG export
-          blob = await new Promise<Blob>((resolve) => {
-            canvas.toBlob(
-              (b) => resolve(b),
-              "image/png",
-              1
-            );
-          });
-        }
-
-        setState({ ...state, error: null });
-        return blob;
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        setState({ ...state, error: "Failed to load image" });
-      };
-
-      img.src = url;
-    },
-    [state.file, state.tool, state.dimensions, state.rotation, state.crop, state.preset]
-  );
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error("Failed to load image"));
+        img.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      const rotated = document.createElement("canvas");
+      const quarterTurn = Math.abs(state.rotation % 180) === 90;
+      rotated.width = quarterTurn ? img.height : img.width;
+      rotated.height = quarterTurn ? img.width : img.height;
+      const rotationContext = rotated.getContext("2d");
+      if (!rotationContext) return null;
+      rotationContext.translate(rotated.width / 2, rotated.height / 2);
+      rotationContext.rotate(state.rotation * Math.PI / 180);
+      rotationContext.drawImage(img, -img.width / 2, -img.height / 2);
+      const crop = state.tool === "crop" ? state.crop : { x: 0, y: 0, width: rotated.width, height: rotated.height };
+      canvas.width = state.tool === "resizer" || state.tool === "signature" ? state.dimensions.width : crop.width;
+      canvas.height = state.tool === "resizer" || state.tool === "signature" ? state.dimensions.height : crop.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx || !canvas.width || !canvas.height) return null;
+      const format = state.preset?.fileFormat === "jpg" ? "image/jpeg"
+        : state.preset?.fileFormat === "webp" ? "image/webp" : "image/png";
+      if (format === "image/jpeg") {
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(rotated, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
+      return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, format, state.quality));
+    } catch {
+      return null;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }, [state]);
 
   const startProcessing = useCallback(
     async () => {
-      setState({ ...state, progress: 0, error: null });
+      setState({ ...state, error: null });
       const result = await processImage();
       if (result) {
         const url = URL.createObjectURL(result);
@@ -209,7 +136,7 @@ export default function PhotoSignaturePage() {
         link.download = `${state.tool}-output.${state.preset?.fileFormat || "png"}`;
         link.click();
         URL.revokeObjectURL(url);
-        setState({ ...state, progress: 100 });
+        setState({ ...state, error: null });
       } else {
         setState({ ...state, error: "Failed to process image" });
       }
@@ -259,7 +186,6 @@ export default function PhotoSignaturePage() {
                       })
                     }
                     aria-label="Width in pixels"
-                  />
                   />
                   <label className="text-xs text-muted-foreground">Height</label>
                   <Input
@@ -352,7 +278,6 @@ export default function PhotoSignaturePage() {
                       })
                     }
                     />
-                  />
                 </div>
               )}
 
@@ -395,7 +320,7 @@ export default function PhotoSignaturePage() {
                     "disabled:opacity-50 disabled:pointer-events-none"
                   )}
                   onClick={() =>
-                    setState({ ...state, preset: { ...state.preset, fileFormat: "jpg" } })
+                    setState({ ...state, preset: { ...(state.preset ?? { examName: "Custom", dimensions: state.dimensions, minSizeKB: 0, maxSizeKB: state.targetSizeKB, background: "white", signatureRequirements: "" }), fileFormat: "jpg" } })
                   }
                   aria-label="Convert to JPG"
                 >
@@ -411,7 +336,7 @@ export default function PhotoSignaturePage() {
                     "disabled:opacity-50 disabled:pointer-events-none"
                   )}
                   onClick={() =>
-                    setState({ ...state, preset: { ...state.preset, fileFormat: "png" } })
+                    setState({ ...state, preset: { ...(state.preset ?? { examName: "Custom", dimensions: state.dimensions, minSizeKB: 0, maxSizeKB: state.targetSizeKB, background: "white", signatureRequirements: "" }), fileFormat: "png" } })
                   }
                   aria-label="Convert to PNG"
                 >
@@ -427,7 +352,7 @@ export default function PhotoSignaturePage() {
                     "disabled:opacity-50 disabled:pointer-events-none"
                   )}
                   onClick={() =>
-                    setState({ ...state, preset: { ...state.preset, fileFormat: "webp" } })
+                    setState({ ...state, preset: { ...(state.preset ?? { examName: "Custom", dimensions: state.dimensions, minSizeKB: 0, maxSizeKB: state.targetSizeKB, background: "white", signatureRequirements: "" }), fileFormat: "webp" } })
                   }
                   aria-label="Convert to WebP"
                 >
@@ -476,7 +401,6 @@ export default function PhotoSignaturePage() {
                 )}
                 onClick={() =>
                   loadPreset({ examName: "SSC CGL", dimensions: { width: 350, height: 450 }, fileFormat: "jpg", minSizeKB: 10, maxSizeKB: 100, background: "white", signatureRequirements: "black pen on white paper" })}
-                }
               >
                 SSC CGL
                 <span className="text-xs">350×450 · JPG · 10-100 KB</span>
@@ -490,7 +414,6 @@ export default function PhotoSignaturePage() {
                 )}
                 onClick={() =>
                   loadPreset({ examName: "IBPS PO", dimensions: { width: 240, height: 240 }, fileFormat: "jpg", minSizeKB: 5, maxSizeKB: 50, background: "white", signatureRequirements: "black pen on white paper" })}
-                }
               >
                 IBPS PO
                 <span className="text-xs">240×240 · JPG · 5-50 KB</span>
@@ -504,7 +427,6 @@ export default function PhotoSignaturePage() {
                 )}
                 onClick={() =>
                   loadPreset({ examName: "State PSC", dimensions: { width: 350, height: 450 }, fileFormat: "jpg", minSizeKB: 10, maxSizeKB: 100, background: "white", signatureRequirements: "black pen on white paper" })}
-                }
               >
                 State PSC
                 <span className="text-xs">350×450 · JPG · 10-100 KB</span>
@@ -523,7 +445,7 @@ export default function PhotoSignaturePage() {
               </button>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     </main>
   );

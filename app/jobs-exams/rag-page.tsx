@@ -1,9 +1,11 @@
+"use client";
+import { FreshnessBadge } from "@/components/freshness-badge";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState } from "react";
-import { FreshnessBadge } from "@/app/scholarships/rag-page";
+import { useState , useCallback} from "react";
+
 
 // ==========================================
 // RAG TYPES
@@ -96,11 +98,11 @@ const initialRAGState: RAGKnowledgeBase = {
 // RAG RETRIEVAL PIPELINE
 // ==========================================
 
-const retrieveJobExamInfo = useCallback(async (query: string) => {
+const retrieveJobExamInfo = async (query: string) => {
   // In production: fetch from official APIs, parse notifications
   // For now return initial state with retrieval status
   return initialRAGState.jobExams;
-}, []);
+};
 
 // ==========================================
 // COMPONENT

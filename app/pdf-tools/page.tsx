@@ -1,9 +1,11 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Input } from "@/components/u/ui/input";
 import { Card } from "@/components/u/ui/card";
-import { useState, useRef } from "react";
-import { PDFDocument, Times, rgb, Degree } from "pdf-lib";
+import { useState, useRef, useCallback } from "react";
+import { PDFDocument, rgb, degrees } from "pdf-lib";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 const ACCEPTED_TYPES = ["application/pdf"];
@@ -13,6 +15,7 @@ export default function PdfToolsPage() {
     activeTool: "merge",
     files: [],
     progress: 0,
+    rotateDirection: "right",
     error: null,
   });
 
@@ -70,17 +73,14 @@ export default function PdfToolsPage() {
             }
             const mergePdfDoc = await PDFDocument.load(arrayBuffer);
 
-            // Merge all other files using Promise.all
-            const otherPromises = state.files
-              .filter((f) => f.file.name !== item.file.name)
-              .map((f) => PDFDocument.load(f.file.arrayBuffer()));
-            const otherDocs = await Promise.all(otherPromises);
-            otherDocs.forEach((otherDoc) => {
-              mergePdfDoc.getPages().push(...otherDoc.getPages());
-            });
+            for (const other of state.files.filter((f) => f !== item)) {
+              const otherDoc = await PDFDocument.load(await other.file.arrayBuffer());
+              const copied = await mergePdfDoc.copyPages(otherDoc, otherDoc.getPageIndices());
+              copied.forEach((page) => mergePdfDoc.addPage(page));
+            }
 
             const mergeBytes = await mergePdfDoc.save();
-            const mergeUrl = URL.createObjectURL(new Blob([mergeBytes]));
+            const mergeUrl = URL.createObjectURL(new Blob([new Uint8Array(mergeBytes)], { type: "application/pdf" }));
             const mergeLink = document.createElement("a");
             mergeLink.href = mergeUrl;
             mergeLink.download = "merged.pdf";
@@ -94,10 +94,11 @@ export default function PdfToolsPage() {
             const pages = splitPdfDoc.getPages();
             // Split into individual pages - download each as separate
             for (let i = 0; i < pages.length; i++) {
-              const newPdf = await PDFFactory.createBlankPDF();
-              newPdf.addPage(pages[i]);
+              const newPdf = await PDFDocument.create();
+              const [page] = await newPdf.copyPages(splitPdfDoc, [i]);
+              newPdf.addPage(page);
               const bytes = await newPdf.save();
-              const url = URL.createObjectURL(new Blob([bytes]));
+              const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
               const link = document.createElement("a");
               link.href = url;
               link.download = `${item.file.name.split(".")[0]}_page_${i + 1}.pdf`;
@@ -109,9 +110,9 @@ export default function PdfToolsPage() {
           case "rotate":
             const rotatePdfDoc = await PDFDocument.load(arrayBuffer);
             const rotatePage = rotatePdfDoc.getPages()[0];
-            rotatePage.rotate(90);
+            rotatePage.setRotation(degrees(90));
             const rotateBytes = await rotatePdfDoc.save();
-            const rotateUrl = URL.createObjectURL(new Blob([rotateBytes]));
+            const rotateUrl = URL.createObjectURL(new Blob([new Uint8Array(rotateBytes)], { type: "application/pdf" }));
             const rotateLink = document.createElement("a");
             rotateLink.href = rotateUrl;
             rotateLink.download = "rotated.pdf";
@@ -122,7 +123,7 @@ export default function PdfToolsPage() {
           case "compress":
             const compressPdfDoc = await PDFDocument.load(arrayBuffer);
             const compressBytes = await compressPdfDoc.save();
-            const compressUrl = URL.createObjectURL(new Blob([compressBytes]));
+            const compressUrl = URL.createObjectURL(new Blob([new Uint8Array(compressBytes)], { type: "application/pdf" }));
             const compressLink = document.createElement("a");
             compressLink.href = compressUrl;
             compressLink.download = "compressed.pdf";
@@ -134,7 +135,7 @@ export default function PdfToolsPage() {
             const extractPdfDoc = await PDFDocument.load(arrayBuffer);
             const extractPage = extractPdfDoc.getPages()[0];
             const extractBytes = await extractPdfDoc.save();
-            const extractUrl = URL.createObjectURL(new Blob([extractBytes]));
+            const extractUrl = URL.createObjectURL(new Blob([new Uint8Array(extractBytes)], { type: "application/pdf" }));
             const extractLink = document.createElement("a");
             extractLink.href = extractUrl;
             extractLink.download = "extracted.pdf";
@@ -152,7 +153,7 @@ export default function PdfToolsPage() {
             const pagesToRemove = [...pagesToKeep].sort((a, b) => b - a);
             pagesToRemove.forEach((idx) => delete deletePdfDoc.getPages()[idx]);
             const deleteBytes = await deletePdfDoc.save();
-            const deleteUrl = URL.createObjectURL(new Blob([deleteBytes]));
+            const deleteUrl = URL.createObjectURL(new Blob([new Uint8Array(deleteBytes)], { type: "application/pdf" }));
             const deleteLink = document.createElement("a");
             deleteLink.href = deleteUrl;
             deleteLink.download = "deleted.pdf";
@@ -172,7 +173,7 @@ export default function PdfToolsPage() {
               });
             });
             const numberBytes = await numberPdfDoc.save();
-            const numberUrl = URL.createObjectURL(new Blob([numberBytes]));
+            const numberUrl = URL.createObjectURL(new Blob([new Uint8Array(numberBytes)], { type: "application/pdf" }));
             const numberLink = document.createElement("a");
             numberLink.href = numberUrl;
             numberLink.download = "numbered.pdf";
@@ -187,11 +188,12 @@ export default function PdfToolsPage() {
               x: 200,
               y: 400,
               size: 120,
-              color: rgb(1, 0, 0, 0.3),
-              rotate: Degree(45),
+              color: rgb(1, 0, 0),
+              opacity: 0.3,
+              rotate: degrees(45),
             });
             const watermarkBytes = await watermarkPdfDoc.save();
-            const watermarkUrl = URL.createObjectURL(new Blob([watermarkBytes]));
+            const watermarkUrl = URL.createObjectURL(new Blob([new Uint8Array(watermarkBytes)], { type: "application/pdf" }));
             const watermarkLink = document.createElement("a");
             watermarkLink.href = watermarkUrl;
             watermarkLink.download = "watermarked.pdf";
@@ -202,9 +204,9 @@ export default function PdfToolsPage() {
           case "form":
             const formPdfDoc = await PDFDocument.load(arrayBuffer);
             const form = formPdfDoc.getForm();
-            form.setText("fullname", "Entered text");
+            form.getTextField("fullname").setText("Entered text");
             const formBytes = await formPdfDoc.save();
-            const formUrl = URL.createObjectURL(new Blob([formBytes]));
+            const formUrl = URL.createObjectURL(new Blob([new Uint8Array(formBytes)], { type: "application/pdf" }));
             const formLink = document.createElement("a");
             formLink.href = formUrl;
             formLink.download = "filled.pdf";
@@ -217,7 +219,7 @@ export default function PdfToolsPage() {
             metaPdfDoc.setTitle("Updated Title");
             metaPdfDoc.setAuthor("OneDesk");
             const metaBytes = await metaPdfDoc.save();
-            const metaUrl = URL.createObjectURL(new Blob([metaBytes]));
+            const metaUrl = URL.createObjectURL(new Blob([new Uint8Array(metaBytes)], { type: "application/pdf" }));
             const metaLink = document.createElement("a");
             metaLink.href = metaUrl;
             metaLink.download = "metadata-updated.pdf";

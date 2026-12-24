@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
@@ -84,7 +86,7 @@ export default function ProductivityPage() {
 
         {/* Tool Selection */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-6">
-          Object.keys(productivityData).map((key) => (
+          {Object.keys(productivityData).map((key) => (
             <Button
               key={key}
               variant={activeTool === key ? "default" : "outline"}
@@ -94,7 +96,7 @@ export default function ProductivityPage() {
             >
               {productivityData[key as ProductivityTool].title}
             </Button>
-          ))
+          ))}
         </div>
 
         {/* Tool Interface */}

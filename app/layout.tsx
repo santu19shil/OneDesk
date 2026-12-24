@@ -1,4 +1,5 @@
-import "./globals.css";
+import "./globals/globals.css";
+import Link from "next/link";
 import { Header } from "@/components/header";
 import { MobileHeader } from "@/components/header";
 

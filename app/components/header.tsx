@@ -1,3 +1,7 @@
+"use client";
+import * as React from "react";
+import { Button } from "@/components/u/ui/button";
+
 import Link from "next/link";
 import { Menu, X, Search, Sun, Moon } from "lucide-react";
 import { cn } from "@/lib/utils";

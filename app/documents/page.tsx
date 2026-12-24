@@ -1,8 +1,10 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState } from "react";
+import { useState , useCallback} from "react";
 
 // Template Types
 type TemplateType =
@@ -146,9 +148,6 @@ const templateData: Record<TemplateType, {
 
 export default function DocumentsPage() {
   const [activeTemplate, setActiveTemplate] = useState<TemplateType>("resume");
-  const [templateData, setTemplateData] = useState<
-    { label: string; placeholder: string }[]
-  >(templateData.resume.fields);
   const [inputs, setInputs] = useState<Record<string, string>>(
     templateData.resume.fields.reduce(
       (acc, field) => ({ ...acc, [field.label]: "" }),
@@ -164,7 +163,7 @@ export default function DocumentsPage() {
 
   const generateAndDownload = useCallback(() => {
     try {
-      const fields = templateData.map((field) => ({
+      const fields = templateData[activeTemplate].fields.map((field) => ({
         label: field.label,
         value: inputs[field.label] || "",
       }));
@@ -201,7 +200,7 @@ export default function DocumentsPage() {
 
         {/* Template Selection */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-6">
-          Object.keys(templateData).map((key) => (
+          {Object.keys(templateData).map((key) => (
             <Button
               key={key}
               variant={activeTemplate === key ? "default" : "outline"}
@@ -211,7 +210,7 @@ export default function DocumentsPage() {
             >
               {templateData[key as TemplateType].title}
             </Button>
-          ))
+          ))}
         </div>
 
         {/* Template Form */}
@@ -219,13 +218,13 @@ export default function DocumentsPage() {
           <h3 className="font-medium mb-4">{templateData[activeTemplate]?.title}</h3>
           <p className="text-sm text-muted-foreground mb-4">{templateData[activeTemplate]?.description}</p>
 
-          <form>
+          <form onSubmit={(event) => { event.preventDefault(); generateAndDownload(); }}>
             {templateData[activeTemplate]?.fields.map((field, idx) => (
               <div key={idx} className="grid grid-cols-2 gap-3 mb-3">
                 <label className="text-sm text-muted-foreground">{field.label}</label>
                 <Input
                   type="text"
-                  name={field.label.toLowerCase().replace(/\s+/g, "-")}
+                  name={field.label}
                   placeholder={field.placeholder}
                   value={inputs[field.label] || ""}
                   onChange={handleFieldChange}
@@ -237,7 +236,7 @@ export default function DocumentsPage() {
             <div className="mt-6">
               <Button
                 variant="primary"
-                onClick={generateAndDownload}
+                type="submit"
                 disabled={Object.values(inputs).every((v) => v.trim() === "")}
               >
                 Generate & Download

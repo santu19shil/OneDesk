@@ -1,3 +1,3 @@
-export { Button } from "./u/ui/button";
-export { Input } from "./u/ui/input";
-export { Card } from "./u/ui/card";
+export { Button } from "./ui/button";
+export { Input } from "./ui/input";
+export { Card } from "./ui/card";

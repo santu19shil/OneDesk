@@ -1,7 +1,5 @@
 {
   "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist",
     "module": "esnext",
     "target": "es2022",
     "lib": [
@@ -19,12 +17,9 @@
     "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
-    "declaration": true,
-    "sourceMap": true,
     "forceConsistentCasingInFileNames": true,
     "moduleDetection": "force",
     "isolatedModules": true,
-    "noUncheckedSourceText": true,
     "noUncheckedSideEffectImports": true,
     "resolveJsonModule": true,
     "noEmit": true,
@@ -33,10 +28,20 @@
       {
         "name": "next"
       }
-    ]
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./app/*"
+      ]
+    }
   },
   "include": [
-    "src/**/*",
+    "next-env.d.ts",
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

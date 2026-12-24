@@ -1,8 +1,10 @@
+"use client";
+import { FreshnessBadge } from "@/components/freshness-badge";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/u/ui/button";
 import { Card } from "@/components/u/ui/card";
 import { Input } from "@/components/u/ui/input";
-import { useState } from "react";
+import { useState , useCallback} from "react";
 
 // ==========================================
 // SOURCE REGISTRY AND ADAPTERS
@@ -276,16 +278,16 @@ const initialRAGState: RAGKnowledgeBase = {
 // ==========================================
 
 // Mock retrieval function - in production this would fetch from actual sources
-const retrieveScholarshipInfo = useCallback(async (query: string) => {
+const retrieveScholarshipInfo = async (query: string) => {
   // In production: fetch from official APIs, parse notifications, etc.
   // For now, return initial state
   return initialRAGState.scholarships;
-}, []);
+};
 
-const retrieveJobExamInfo = useCallback(async (query: string) => {
+const retrieveJobExamInfo = async (query: string) => {
   // In production: fetch from official sources
   return initialRAGState.jobExams;
-}, []);
+};
 
 // ==========================================
 // COMPONENT
@@ -313,38 +315,8 @@ export default function RAGScholarshipsPage() {
     }
   }, [retrieveScholarshipInfo]);
 
-  const handleJobSearch = useCallback(async (searchTerm: string) => {
-    setIsRetrieving(true);
-    setError(null);
-
-    try {
-      const jobs = await retrieveJobExamInfo(searchTerm);
-      setSearchResults(jobs);
-    } catch (err) {
-      setError("Failed to retrieve job/exam information");
-      setSearchResults([]);
-    } finally {
-      setIsRetrieving(false);
-    }
-  }, [retrieveJobExamInfo]);
-
   // Freshness badge component
-  const FreshnessBadge = ({ freshness }: { freshness: string }) => {
-    const badges: Record<string, { className: string; label: string }> = {
-      verified: { className: "bg-primary/10 text-primary rounded text-xs px-2 py-1", label: "Verified" },
-      recent: { className: "bg-primary/10 text-primary rounded text-xs px-2 py-1", label: "Recently Updated" },
-      outdated: { className: "bg-warning/10 text-warning rounded text-xs px-2 py-1", label: "Update Overdue" },
-      expired: { className: "bg-destructive/10 text-destructive rounded text-xs px-2 py-1", label: "Expired" },
-      unverified: { className: "bg-secondary/10 text-secondary rounded text-xs px-2 py-1", label: "Unverified" },
-    };
 
-    const badge = badges[freshness] || badges.unverified;
-    return (
-      <span className={badge.className}>
-        {badge.label}
-      </span>
-    );
-  };
 
   return (
     <main className="py-8">
